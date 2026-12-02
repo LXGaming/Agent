@@ -40,6 +40,8 @@ jobs:
             ${{ runner.os }}-gradle-
       - name: Setup Gradle
         run: chmod +x gradlew
+      - name: Setup Release
+        run: echo "RELEASE_NAME=${GITHUB_REPOSITORY#*/} ${GITHUB_REF_NAME}" >> $GITHUB_ENV
       - name: Build
         env:
           BUILD_NUMBER: ${{ github.run_number }}
@@ -52,13 +54,10 @@ jobs:
           ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
           ORG_GRADLE_PROJECT_signingKey: ${{ secrets.SIGNING_KEY }}
           ORG_GRADLE_PROJECT_signingPassword: ${{ secrets.SIGNING_PASSWORD }}
-      - name: Setup Release
-        if: github.event_name == 'create' && github.event.ref_type == 'tag'
-        run: echo "release_name=${GITHUB_REPOSITORY#*/} ${GITHUB_REF_NAME}" >> $GITHUB_ENV
       - name: Release
         if: github.event_name == 'create' && github.event.ref_type == 'tag'
         uses: softprops/action-gh-release@v3
         with:
           files: ./*/build/libs/*-all.jar
           generate_release_notes: true
-          name: ${{ env.release_name }}
+          name: ${{ env.RELEASE_NAME }}
