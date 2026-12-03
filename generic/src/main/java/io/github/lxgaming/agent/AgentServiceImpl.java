@@ -17,18 +17,18 @@
 package io.github.lxgaming.agent;
 
 import io.github.lxgaming.agent.api.AgentService;
-import io.github.lxgaming.agent.asm.MixinCollection;
-import io.github.lxgaming.agent.mixin.h2.util.JdbcUtilsMixin;
-import io.github.lxgaming.agent.mixin.log4j.core.lookup.JndiLookupMixin;
-import io.github.lxgaming.agent.mixin.log4j.core.pattern.MessagePatternConverterMixin;
+import io.github.lxgaming.agent.asm.PatchCollection;
+import io.github.lxgaming.agent.patch.h2.util.JdbcUtilsPatch;
+import io.github.lxgaming.agent.patch.log4j.core.lookup.JndiLookupPatch;
+import io.github.lxgaming.agent.patch.log4j.core.pattern.MessagePatternConverterPatch;
 import org.jetbrains.annotations.NotNull;
 
 public class AgentServiceImpl implements AgentService {
 
     @Override
-    public void initialize(@NotNull MixinCollection mixins) {
-        mixins.register(JdbcUtilsMixin.class);
-        mixins.register(JndiLookupMixin.class);
-        mixins.register(MessagePatternConverterMixin.class);
+    public void initialize(@NotNull PatchCollection patches) {
+        patches.register(JdbcUtilsPatch.class);
+        patches.register(JndiLookupPatch.class);
+        patches.register(MessagePatternConverterPatch.class);
     }
 }

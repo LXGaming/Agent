@@ -76,6 +76,6 @@ public class ConfigUtils {
         }
 
         String value = stringJoiner != null ? stringJoiner.toString() : null;
-        return StringUtils.isNotBlank(value) ? "mixin." + value : null;
+        return StringUtils.isNotBlank(value) ? "patch." + value : null;
     }
 }

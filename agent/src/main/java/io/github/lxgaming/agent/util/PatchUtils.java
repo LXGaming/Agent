@@ -29,7 +29,7 @@ import org.objectweb.asm.tree.MethodNode;
 
 import java.lang.annotation.Annotation;
 
-public class MixinUtils {
+public class PatchUtils {
 
     public static boolean canVisit(@NotNull String className, @NotNull Visit visit) {
         return canVisitClass(className, visit.name());

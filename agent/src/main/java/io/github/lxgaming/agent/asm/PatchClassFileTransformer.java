@@ -23,12 +23,12 @@ import org.slf4j.LoggerFactory;
 import java.lang.instrument.ClassFileTransformer;
 import java.security.ProtectionDomain;
 
-public class MixinClassFileTransformer implements ClassFileTransformer {
+public class PatchClassFileTransformer implements ClassFileTransformer {
 
     protected final Logger logger;
-    protected final MixinTransformer transformer;
+    protected final PatchTransformer transformer;
 
-    public MixinClassFileTransformer(@NotNull MixinTransformer transformer) {
+    public PatchClassFileTransformer(@NotNull PatchTransformer transformer) {
         this.logger = LoggerFactory.getLogger(getClass());
         this.transformer = transformer;
     }

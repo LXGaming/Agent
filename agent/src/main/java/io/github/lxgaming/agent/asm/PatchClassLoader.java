@@ -27,7 +27,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.function.Predicate;
 
-public class MixinClassLoader extends ClassLoader {
+public class PatchClassLoader extends ClassLoader {
 
     static {
         ClassLoader.registerAsParallelCapable();
@@ -35,14 +35,14 @@ public class MixinClassLoader extends ClassLoader {
 
     protected final Logger logger;
     protected final ClassLoader platformClassLoader;
-    protected final MixinTransformer transformer;
+    protected final PatchTransformer transformer;
     protected Predicate<String> transformerFilter;
 
-    public MixinClassLoader(@NotNull MixinTransformer transformer) {
+    public PatchClassLoader(@NotNull PatchTransformer transformer) {
         this(getSystemClassLoader(), transformer);
     }
 
-    public MixinClassLoader(@Nullable ClassLoader parent, @NotNull MixinTransformer transformer) {
+    public PatchClassLoader(@Nullable ClassLoader parent, @NotNull PatchTransformer transformer) {
         super(parent);
         this.logger = LoggerFactory.getLogger(getClass());
         this.platformClassLoader = ClassLoader.getSystemClassLoader().getParent();

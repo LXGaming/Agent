@@ -17,7 +17,7 @@
 package io.github.lxgaming.agent;
 
 import io.github.lxgaming.agent.api.AgentService;
-import io.github.lxgaming.agent.asm.MixinCollection;
+import io.github.lxgaming.agent.asm.PatchCollection;
 import io.github.lxgaming.agent.configuration.Configuration;
 
 import java.io.IOException;
@@ -33,11 +33,11 @@ public class Main {
         configuration.loadConfiguration();
         configuration.saveConfiguration();
 
-        MixinCollection mixins = new MixinCollection(configuration.getOverrideConfig());
+        PatchCollection patches = new PatchCollection(configuration.getOverrideConfig());
         for (AgentService service : AGENT_SERVICES) {
-            service.initialize(mixins);
+            service.initialize(patches);
         }
 
-        inst.addTransformer(mixins.buildClassFileTransformer(), inst.isRetransformClassesSupported());
+        inst.addTransformer(patches.buildClassFileTransformer(), inst.isRetransformClassesSupported());
     }
 }

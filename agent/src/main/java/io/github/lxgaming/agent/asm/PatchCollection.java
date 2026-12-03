@@ -22,7 +22,7 @@ import io.github.lxgaming.agent.asm.annotation.Visit;
 import io.github.lxgaming.agent.asm.annotation.VisitFieldInsn;
 import io.github.lxgaming.agent.asm.annotation.VisitMethod;
 import io.github.lxgaming.agent.asm.annotation.VisitMethodInsn;
-import io.github.lxgaming.agent.asm.exception.MixinException;
+import io.github.lxgaming.agent.asm.exception.PatchException;
 import io.github.lxgaming.agent.util.ASMUtils;
 import io.github.lxgaming.agent.util.ConfigUtils;
 import io.github.lxgaming.agent.util.StringUtils;
@@ -51,7 +51,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
 
-public class MixinCollection {
+public class PatchCollection {
 
     protected static final MethodHandles.Lookup LOOKUP;
     protected static final Map<Class<? extends Annotation>, Class<?>[]> MAPPINGS;
@@ -69,113 +69,113 @@ public class MixinCollection {
     }
 
     protected final Collection<Class<?>> classes;
-    protected final Collection<MixinDescriptor> descriptors;
+    protected final Collection<PatchDescriptor> descriptors;
     protected final Logger logger;
     protected Config config;
 
-    public MixinCollection(@Nullable Config config) {
+    public PatchCollection(@Nullable Config config) {
         this(new HashSet<>(), new LinkedHashSet<>());
         this.config = config;
     }
 
-    protected MixinCollection(@NotNull Collection<Class<?>> classes, @NotNull Collection<MixinDescriptor> descriptors) {
+    protected PatchCollection(@NotNull Collection<Class<?>> classes, @NotNull Collection<PatchDescriptor> descriptors) {
         this.classes = classes;
         this.descriptors = descriptors;
         this.logger = LoggerFactory.getLogger(getClass());
     }
 
     /**
-     * Clears the mixins from this {@link MixinCollection}.
+     * Clears the patches from this {@link PatchCollection}.
      */
     public void clear() {
         descriptors.clear();
     }
 
     /**
-     * Creates a {@link MixinClassFileTransformer} containing the mixins from this {@link MixinCollection}.
+     * Creates a {@link PatchClassFileTransformer} containing the patches from this {@link PatchCollection}.
      *
-     * @return the default {@link MixinClassFileTransformer} implementation
+     * @return the default {@link PatchClassFileTransformer} implementation
      */
-    public @NotNull MixinClassFileTransformer buildClassFileTransformer() {
-        return new MixinClassFileTransformer(buildTransformer());
+    public @NotNull PatchClassFileTransformer buildClassFileTransformer() {
+        return new PatchClassFileTransformer(buildTransformer());
     }
 
     /**
-     * Creates a {@link MixinClassLoader} containing the mixins from this {@link MixinCollection}.
+     * Creates a {@link PatchClassLoader} containing the patches from this {@link PatchCollection}.
      *
-     * @return the default {@link MixinClassLoader} implementation
+     * @return the default {@link PatchClassLoader} implementation
      */
-    public @NotNull MixinClassLoader buildClassLoader() {
-        return new MixinClassLoader(buildTransformer());
+    public @NotNull PatchClassLoader buildClassLoader() {
+        return new PatchClassLoader(buildTransformer());
     }
 
     /**
-     * Creates a {@link MixinClassLoader} containing the mixins from this {@link MixinCollection}.
+     * Creates a {@link PatchClassLoader} containing the patches from this {@link PatchCollection}.
      *
      * @param parent The parent {@link ClassLoader}
-     * @return the default {@link MixinClassLoader} implementation
+     * @return the default {@link PatchClassLoader} implementation
      */
-    public @NotNull MixinClassLoader buildClassLoader(ClassLoader parent) {
-        return new MixinClassLoader(parent, buildTransformer());
+    public @NotNull PatchClassLoader buildClassLoader(ClassLoader parent) {
+        return new PatchClassLoader(parent, buildTransformer());
     }
 
     /**
-     * Creates a {@link MixinTransformer} containing the mixins from this {@link MixinCollection}.
+     * Creates a {@link PatchTransformer} containing the patches from this {@link PatchCollection}.
      *
-     * @return the default {@link MixinTransformer} implementation
+     * @return the default {@link PatchTransformer} implementation
      */
-    public @NotNull MixinTransformer buildTransformer() {
-        return new MixinTransformer(new LinkedHashSet<>(descriptors), config);
+    public @NotNull PatchTransformer buildTransformer() {
+        return new PatchTransformer(new LinkedHashSet<>(descriptors), config);
     }
 
     /**
-     * Registers mixins of the class specified in {@code mixinClass},
+     * Registers patches of the class specified in {@code patchClass},
      * which must be annotated with {@link Visit}.
      *
-     * @param mixinClass The mixin class
-     * @return {@code true} if the specified mixin class is successfully registered, otherwise {@code false}
+     * @param patchClass The patch class
+     * @return {@code true} if the specified patch class is successfully registered, otherwise {@code false}
      */
-    public boolean register(@NotNull Class<?> mixinClass) {
+    public boolean register(@NotNull Class<?> patchClass) {
         try {
-            add(mixinClass);
-            logger.debug("Registered {}", mixinClass);
+            add(patchClass);
+            logger.debug("Registered {}", patchClass);
             return true;
         } catch (Throwable t) {
-            logger.error("Encountered an error while registering {}", mixinClass, t);
+            logger.error("Encountered an error while registering {}", patchClass, t);
             return false;
         }
     }
 
     /**
-     * Adds mixins of the class specified in {@code mixinClass},
+     * Adds patches of the class specified in {@code patchClass},
      * which must be annotated with {@link Visit}.
      *
-     * @param mixinClass The mixin class
-     * @return this {@link MixinCollection} for chaining
+     * @param patchClass The patch class
+     * @return this {@link PatchCollection} for chaining
      * @throws Exception if an exception was encountered while adding
      */
-    public MixinCollection add(Class<?> mixinClass) throws Exception {
-        if (classes.contains(mixinClass)) {
+    public PatchCollection add(Class<?> patchClass) throws Exception {
+        if (classes.contains(patchClass)) {
             throw new IllegalArgumentException(String.format(
                 "%s is already registered",
-                mixinClass
+                patchClass
             ));
         }
 
-        classes.add(mixinClass);
+        classes.add(patchClass);
 
-        if (!mixinClass.isAnnotationPresent(Visit.class) && !mixinClass.isAnnotationPresent(Visit.List.class)) {
-            throw new MixinException(String.format(
+        if (!patchClass.isAnnotationPresent(Visit.class) && !patchClass.isAnnotationPresent(Visit.List.class)) {
+            throw new PatchException(String.format(
                 "Invalid class %s! Missing visitor annotation",
-                mixinClass.getName()
+                patchClass.getName()
             ));
         }
 
-        Object instance = createInstance(mixinClass);
+        Object instance = createInstance(patchClass);
 
-        Collection<MixinDescriptor> descriptors = getDescriptors(mixinClass, instance);
+        Collection<PatchDescriptor> descriptors = getDescriptors(patchClass, instance);
 
-        Class<?> clazz = mixinClass;
+        Class<?> clazz = patchClass;
         while (clazz != null && clazz != Object.class) {
             setFields(clazz, instance);
             clazz = clazz.getSuperclass();
@@ -185,12 +185,12 @@ public class MixinCollection {
         return this;
     }
 
-    protected @Nullable Object createInstance(@NotNull Class<?> mixinClass) throws ReflectiveOperationException {
-        if (Modifier.isAbstract(mixinClass.getModifiers()) || Modifier.isInterface(mixinClass.getModifiers())) {
+    protected @Nullable Object createInstance(@NotNull Class<?> patchClass) throws ReflectiveOperationException {
+        if (Modifier.isAbstract(patchClass.getModifiers()) || Modifier.isInterface(patchClass.getModifiers())) {
             return null;
         }
 
-        Constructor<?> constructor = mixinClass.getDeclaredConstructor();
+        Constructor<?> constructor = patchClass.getDeclaredConstructor();
         constructor.setAccessible(true);
         return constructor.newInstance();
     }
@@ -205,7 +205,7 @@ public class MixinCollection {
             }
 
             if (!String.class.isAssignableFrom(field.getType())) {
-                throw new MixinException(String.format(
+                throw new PatchException(String.format(
                     "Invalid descriptor %s.%s! Expected %s but found %s",
                     clazz.getName(),
                     field.getName(),
@@ -215,7 +215,7 @@ public class MixinCollection {
             }
 
             if (!Modifier.isStatic(field.getModifiers()) && instance == null) {
-                throw new MixinException(String.format(
+                throw new PatchException(String.format(
                     "Invalid field %s.%s! Expected static but found instance",
                     clazz.getName(),
                     field.getName()
@@ -224,7 +224,7 @@ public class MixinCollection {
 
             if (Modifier.isFinal(field.getModifiers())) {
                 if (Modifier.isStatic(field.getModifiers())) {
-                    throw new MixinException(String.format(
+                    throw new PatchException(String.format(
                         "Invalid field %s.%s! Compile-time constant",
                         clazz.getName(),
                         field.getName()
@@ -246,16 +246,16 @@ public class MixinCollection {
         }
     }
 
-    protected @NotNull Collection<MixinDescriptor> getDescriptors(@NotNull Class<?> clazz, @Nullable Object instance) throws IllegalAccessException {
+    protected @NotNull Collection<PatchDescriptor> getDescriptors(@NotNull Class<?> clazz, @Nullable Object instance) throws IllegalAccessException {
         Visit[] visits = clazz.getDeclaredAnnotationsByType(Visit.class);
         if (visits.length == 0) {
-            throw new MixinException(String.format(
+            throw new PatchException(String.format(
                 "Invalid class %s! Missing visitor annotation",
                 clazz.getName()
             ));
         }
 
-        Collection<MixinDescriptor> descriptors = new ArrayList<>();
+        Collection<PatchDescriptor> descriptors = new ArrayList<>();
         for (Visit visit : visits) {
             for (Method method : clazz.getDeclaredMethods()) {
                 for (VisitMethod visitMethod : method.getDeclaredAnnotationsByType(VisitMethod.class)) {
@@ -267,7 +267,7 @@ public class MixinCollection {
                         }
 
                         if (hasVisitor) {
-                            throw new MixinException(String.format(
+                            throw new PatchException(String.format(
                                 "Invalid annotations on %s.%s! Cannot have multiple instruction visitors",
                                 clazz.getName(),
                                 method.getName()
@@ -288,14 +288,14 @@ public class MixinCollection {
         return descriptors;
     }
 
-    protected @NotNull MixinDescriptor createDescriptor(@NotNull Class<?> clazz,
+    protected @NotNull PatchDescriptor createDescriptor(@NotNull Class<?> clazz,
                                                         @NotNull Method method,
                                                         @NotNull Visit visit,
                                                         @NotNull VisitMethod visitMethod,
                                                         @Nullable Annotation visitInsnAnnotation,
                                                         @Nullable Object instance) throws IllegalAccessException {
         if (Modifier.isAbstract(method.getModifiers())) {
-            throw new MixinException(String.format(
+            throw new PatchException(String.format(
                 "Invalid method %s.%s! Cannot be abstract",
                 clazz.getName(),
                 method.getName()
@@ -303,7 +303,7 @@ public class MixinCollection {
         }
 
         if (!Modifier.isStatic(method.getModifiers()) && instance == null) {
-            throw new MixinException(String.format(
+            throw new PatchException(String.format(
                 "Invalid method %s.%s! Expected static but found instance",
                 clazz.getName(),
                 method.getName()
@@ -318,7 +318,7 @@ public class MixinCollection {
         }
 
         if (!Arrays.equals(method.getParameterTypes(), parameterTypes) || method.getReturnType() != Void.TYPE) {
-            throw new MixinException(String.format(
+            throw new PatchException(String.format(
                 "Invalid descriptor on %s.%s! Expected %s but found %s",
                 clazz.getName(),
                 method.getName(),
@@ -332,7 +332,7 @@ public class MixinCollection {
             method.getDeclaredAnnotation(Setting.class)
         );
         if (setting == null) {
-            throw new MixinException(String.format(
+            throw new PatchException(String.format(
                 "Missing setting on %s.%s!",
                 clazz.getName(),
                 method.getName()
@@ -342,9 +342,9 @@ public class MixinCollection {
         method.setAccessible(true);
         MethodHandle methodHandle = LOOKUP.unreflect(method);
         if (Modifier.isStatic(method.getModifiers())) {
-            return new MixinDescriptor(clazz, method, setting, visit, visitMethod, methodHandle, visitInsnAnnotation, null);
+            return new PatchDescriptor(clazz, method, setting, visit, visitMethod, methodHandle, visitInsnAnnotation, null);
         }
 
-        return new MixinDescriptor(clazz, method, setting, visit, visitMethod, methodHandle, visitInsnAnnotation, instance);
+        return new PatchDescriptor(clazz, method, setting, visit, visitMethod, methodHandle, visitInsnAnnotation, instance);
     }
 }

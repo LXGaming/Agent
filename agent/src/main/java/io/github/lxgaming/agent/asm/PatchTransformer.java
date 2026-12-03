@@ -18,7 +18,7 @@ package io.github.lxgaming.agent.asm;
 
 import com.typesafe.config.Config;
 import io.github.lxgaming.agent.util.ConfigUtils;
-import io.github.lxgaming.agent.util.MixinUtils;
+import io.github.lxgaming.agent.util.PatchUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.objectweb.asm.ClassReader;
@@ -34,18 +34,18 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collection;
 
-public class MixinTransformer {
+public class PatchTransformer {
 
-    protected final Collection<MixinDescriptor> descriptors;
+    protected final Collection<PatchDescriptor> descriptors;
     protected final Logger logger;
     protected Config config;
 
-    public MixinTransformer(@NotNull Collection<MixinDescriptor> descriptors, @Nullable Config config) {
+    public PatchTransformer(@NotNull Collection<PatchDescriptor> descriptors, @Nullable Config config) {
         this(descriptors);
         this.config = config;
     }
 
-    public MixinTransformer(@NotNull Collection<MixinDescriptor> descriptors) {
+    public PatchTransformer(@NotNull Collection<PatchDescriptor> descriptors) {
         this.descriptors = descriptors;
         this.logger = LoggerFactory.getLogger(getClass());
     }
@@ -53,12 +53,12 @@ public class MixinTransformer {
     public byte[] transform(@NotNull ClassLoader classLoader, @NotNull String name, byte[] bytes) throws Throwable {
         ClassNode classNode = null;
         boolean modified = false;
-        for (MixinDescriptor descriptor : descriptors) {
+        for (PatchDescriptor descriptor : descriptors) {
             if (descriptor.getSetting() != Boolean.TRUE) {
                 continue;
             }
 
-            if (!MixinUtils.canVisit(name, descriptor.getVisit())) {
+            if (!PatchUtils.canVisit(name, descriptor.getVisit())) {
                 continue;
             }
 
@@ -68,12 +68,12 @@ public class MixinTransformer {
                 classReader.accept(classNode, ClassReader.SKIP_DEBUG);
             }
 
-            if (!MixinUtils.canVisit(classNode, descriptor.getVisit())) {
+            if (!PatchUtils.canVisit(classNode, descriptor.getVisit())) {
                 continue;
             }
 
             for (MethodNode methodNode : classNode.methods) {
-                if (!MixinUtils.canVisit(methodNode, descriptor.getVisitMethod())) {
+                if (!PatchUtils.canVisit(methodNode, descriptor.getVisitMethod())) {
                     continue;
                 }
 
@@ -84,7 +84,7 @@ public class MixinTransformer {
                 }
 
                 for (AbstractInsnNode insnNode : methodNode.instructions) {
-                    if (MixinUtils.canVisit(insnNode, descriptor.getVisitInsnAnnotation())) {
+                    if (PatchUtils.canVisit(insnNode, descriptor.getVisitInsnAnnotation())) {
                         descriptor.visit(classNode, methodNode, insnNode);
                         modified = true;
                     }

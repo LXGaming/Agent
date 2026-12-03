@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package io.github.lxgaming.agent.mixin.h2.util;
+package io.github.lxgaming.agent.patch.h2.util;
 
 import io.github.lxgaming.agent.asm.annotation.Setting;
 import io.github.lxgaming.agent.asm.annotation.Visit;
@@ -32,7 +32,7 @@ import org.objectweb.asm.tree.VarInsnNode;
 
 @Setting(value = "h2.jndi")
 @Visit(name = "org/h2/util/JdbcUtils")
-public class JdbcUtilsMixin {
+public class JdbcUtilsPatch {
 
     @VisitMethod(
         name = "getConnection",

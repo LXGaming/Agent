@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package io.github.lxgaming.agent.mixin.log4j.core.lookup;
+package io.github.lxgaming.agent.patch.log4j.core.lookup;
 
 import io.github.lxgaming.agent.asm.annotation.Setting;
 import io.github.lxgaming.agent.asm.annotation.Visit;
@@ -26,7 +26,7 @@ import org.objectweb.asm.tree.MethodNode;
 
 @Setting(value = "log4j.jndi")
 @Visit(name = "org/apache/logging/log4j/core/lookup/JndiLookup")
-public class JndiLookupMixin {
+public class JndiLookupPatch {
 
     @VisitMethod(
         name = "lookup",

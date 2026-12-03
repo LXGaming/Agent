@@ -18,17 +18,17 @@ package io.github.lxgaming.agent.asm.exception;
 
 import org.jetbrains.annotations.Nullable;
 
-public class MixinException extends RuntimeException {
+public class PatchException extends RuntimeException {
 
-    public MixinException(@Nullable String message) {
+    public PatchException(@Nullable String message) {
         super(message);
     }
 
-    public MixinException(@Nullable String message, @Nullable Throwable cause) {
+    public PatchException(@Nullable String message, @Nullable Throwable cause) {
         super(message, cause);
     }
 
-    public MixinException(@Nullable Throwable cause) {
+    public PatchException(@Nullable Throwable cause) {
         super(cause);
     }
 }

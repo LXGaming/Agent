@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package io.github.lxgaming.agent.mixin.log4j.core.pattern;
+package io.github.lxgaming.agent.patch.log4j.core.pattern;
 
 import io.github.lxgaming.agent.asm.annotation.Setting;
 import io.github.lxgaming.agent.asm.annotation.Visit;
@@ -33,7 +33,7 @@ import org.objectweb.asm.tree.VarInsnNode;
  */
 @Setting(value = "log4j.jndi")
 @Visit(name = "org/apache/logging/log4j/core/pattern/MessagePatternConverter")
-public class MessagePatternConverterMixin {
+public class MessagePatternConverterPatch {
 
     @VisitMethod(
         name = "<init>"

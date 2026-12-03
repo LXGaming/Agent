@@ -31,7 +31,7 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.Objects;
 
-public class MixinDescriptor {
+public class PatchDescriptor {
 
     protected final Class<?> clazz;
     protected final Method method;
@@ -42,7 +42,7 @@ public class MixinDescriptor {
     protected Annotation visitInsnAnnotation;
     protected Object instance;
 
-    public MixinDescriptor(@NotNull Class<?> clazz, @NotNull Method method, @NotNull Boolean setting,
+    public PatchDescriptor(@NotNull Class<?> clazz, @NotNull Method method, @NotNull Boolean setting,
                            @NotNull Visit visit, @NotNull VisitMethod visitMethod, @NotNull MethodHandle methodHandle,
                            @Nullable Annotation visitInsnAnnotation, @Nullable Object instance) {
         this(clazz, method, setting, visit, visitMethod, methodHandle);
@@ -50,7 +50,7 @@ public class MixinDescriptor {
         this.instance = instance;
     }
 
-    public MixinDescriptor(@NotNull Class<?> clazz, @NotNull Method method, @NotNull Boolean setting,
+    public PatchDescriptor(@NotNull Class<?> clazz, @NotNull Method method, @NotNull Boolean setting,
                            @NotNull Visit visit, @NotNull VisitMethod visitMethod, @NotNull MethodHandle methodHandle) {
         this.clazz = clazz;
         this.method = method;
@@ -123,7 +123,7 @@ public class MixinDescriptor {
             return false;
         }
 
-        MixinDescriptor descriptor = (MixinDescriptor) obj;
+        PatchDescriptor descriptor = (PatchDescriptor) obj;
         return Objects.equals(clazz, descriptor.clazz)
             && Objects.equals(method, descriptor.method)
             && Objects.equals(setting, descriptor.setting)
