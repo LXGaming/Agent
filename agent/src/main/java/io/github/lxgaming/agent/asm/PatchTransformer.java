@@ -18,6 +18,7 @@ package io.github.lxgaming.agent.asm;
 
 import com.typesafe.config.Config;
 import io.github.lxgaming.agent.util.ConfigUtils;
+import io.github.lxgaming.agent.util.Constants;
 import io.github.lxgaming.agent.util.PatchUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -106,8 +107,8 @@ public class PatchTransformer {
 
     protected void export(@NotNull String name, byte[] bytes) {
         try {
-            Path exportPath = ConfigUtils.getPath(config, "debug.export-dir");
-            if (exportPath == null || ConfigUtils.getBoolean(config, "debug.export") != Boolean.TRUE) {
+            Path exportPath = ConfigUtils.getPath(config, Constants.Configuration.DEBUG_EXPORT_DIR);
+            if (exportPath == null || ConfigUtils.getBoolean(config, Constants.Configuration.DEBUG_EXPORT) != Boolean.TRUE) {
                 return;
             }
 
