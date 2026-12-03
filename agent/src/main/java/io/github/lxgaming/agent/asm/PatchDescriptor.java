@@ -33,14 +33,14 @@ import java.util.Objects;
 
 public class PatchDescriptor {
 
-    protected final Class<?> clazz;
-    protected final Method method;
-    protected final Boolean setting;
-    protected final Visit visit;
-    protected final VisitMethod visitMethod;
-    protected final MethodHandle methodHandle;
-    protected Annotation visitInsnAnnotation;
-    protected Object instance;
+    protected final @NotNull Class<?> clazz;
+    protected final @NotNull Method method;
+    protected final @NotNull Boolean setting;
+    protected final @NotNull Visit visit;
+    protected final @NotNull VisitMethod visitMethod;
+    protected final @NotNull MethodHandle methodHandle;
+    protected @Nullable Annotation visitInsnAnnotation;
+    protected @Nullable Object instance;
 
     public PatchDescriptor(@NotNull Class<?> clazz, @NotNull Method method, @NotNull Boolean setting,
                            @NotNull Visit visit, @NotNull VisitMethod visitMethod, @NotNull MethodHandle methodHandle,

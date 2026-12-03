@@ -25,8 +25,8 @@ import java.security.ProtectionDomain;
 
 public class PatchClassFileTransformer implements ClassFileTransformer {
 
-    protected final Logger logger;
-    protected final PatchTransformer transformer;
+    protected final @NotNull Logger logger;
+    protected final @NotNull PatchTransformer transformer;
 
     public PatchClassFileTransformer(@NotNull PatchTransformer transformer) {
         this.logger = LoggerFactory.getLogger(getClass());

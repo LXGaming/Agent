@@ -32,12 +32,12 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class ClassWriterImpl extends ClassWriter {
 
-    protected static final Map<String, String> CLASS_PARENTS = new ConcurrentHashMap<>();
-    protected static final Map<String, Set<String>> CLASS_HIERARCHIES = new ConcurrentHashMap<>();
-    protected static final Map<String, Boolean> IS_INTERFACE = new ConcurrentHashMap<>();
+    protected static final @NotNull Map<String, String> CLASS_PARENTS = new ConcurrentHashMap<>();
+    protected static final @NotNull Map<String, Set<String>> CLASS_HIERARCHIES = new ConcurrentHashMap<>();
+    protected static final @NotNull Map<String, Boolean> IS_INTERFACE = new ConcurrentHashMap<>();
 
-    protected final ClassLoader classLoader;
-    protected final ClassNode classNode;
+    protected final @NotNull ClassLoader classLoader;
+    protected final @NotNull ClassNode classNode;
     protected boolean computed;
 
     public ClassWriterImpl(int flags, @NotNull ClassLoader classLoader, @NotNull ClassNode classNode) {
@@ -74,7 +74,7 @@ public class ClassWriterImpl extends ClassWriter {
     }
 
     @Override
-    protected ClassLoader getClassLoader() {
+    protected @NotNull ClassLoader getClassLoader() {
         return classLoader;
     }
 

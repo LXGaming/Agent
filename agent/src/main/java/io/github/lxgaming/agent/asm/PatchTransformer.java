@@ -37,9 +37,9 @@ import java.util.Collection;
 
 public class PatchTransformer {
 
-    protected final Collection<PatchDescriptor> descriptors;
-    protected final Logger logger;
-    protected Config config;
+    protected final @NotNull Collection<PatchDescriptor> descriptors;
+    protected final @NotNull Logger logger;
+    protected @Nullable Config config;
 
     public PatchTransformer(@NotNull Collection<PatchDescriptor> descriptors, @Nullable Config config) {
         this(descriptors);

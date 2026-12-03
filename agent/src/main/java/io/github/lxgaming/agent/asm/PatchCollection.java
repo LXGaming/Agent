@@ -53,9 +53,9 @@ import java.util.Map;
 
 public class PatchCollection {
 
-    protected static final MethodHandles.Lookup LOOKUP;
-    protected static final Map<Class<? extends Annotation>, Class<?>[]> MAPPINGS;
-    protected static final Map<Class<? extends Annotation>, Class<?>[]> INSN_MAPPINGS;
+    protected static final @NotNull MethodHandles.Lookup LOOKUP;
+    protected static final @NotNull Map<Class<? extends Annotation>, Class<?>[]> MAPPINGS;
+    protected static final @NotNull Map<Class<? extends Annotation>, Class<?>[]> INSN_MAPPINGS;
 
     static {
         LOOKUP = MethodHandles.lookup();
@@ -68,12 +68,12 @@ public class PatchCollection {
         INSN_MAPPINGS.put(VisitMethodInsn.class, new Class[]{ClassNode.class, MethodNode.class, MethodInsnNode.class});
     }
 
-    protected final Collection<Class<?>> classes;
-    protected final Collection<PatchDescriptor> descriptors;
-    protected final Logger logger;
-    protected Config config;
+    protected final @NotNull Collection<Class<?>> classes;
+    protected final @NotNull Collection<PatchDescriptor> descriptors;
+    protected final @NotNull Logger logger;
+    protected @Nullable Config config;
 
-    public PatchCollection(@Nullable Config config) {
+    public PatchCollection(@NotNull Config config) {
         this(new HashSet<>(), new LinkedHashSet<>());
         this.config = config;
     }
@@ -115,7 +115,7 @@ public class PatchCollection {
      * @param parent The parent {@link ClassLoader}
      * @return the default {@link PatchClassLoader} implementation
      */
-    public @NotNull PatchClassLoader buildClassLoader(ClassLoader parent) {
+    public @NotNull PatchClassLoader buildClassLoader(@Nullable ClassLoader parent) {
         return new PatchClassLoader(parent, buildTransformer());
     }
 
@@ -154,7 +154,7 @@ public class PatchCollection {
      * @return this {@link PatchCollection} for chaining
      * @throws Exception if an exception was encountered while adding
      */
-    public PatchCollection add(Class<?> patchClass) throws Exception {
+    public PatchCollection add(@NotNull Class<?> patchClass) throws Exception {
         if (classes.contains(patchClass)) {
             throw new IllegalArgumentException(String.format(
                 "%s is already registered",

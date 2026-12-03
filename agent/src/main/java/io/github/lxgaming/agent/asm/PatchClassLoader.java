@@ -33,10 +33,10 @@ public class PatchClassLoader extends ClassLoader {
         ClassLoader.registerAsParallelCapable();
     }
 
-    protected final Logger logger;
-    protected final ClassLoader platformClassLoader;
-    protected final PatchTransformer transformer;
-    protected Predicate<String> transformerFilter;
+    protected final @NotNull Logger logger;
+    protected final @NotNull ClassLoader platformClassLoader;
+    protected final @NotNull PatchTransformer transformer;
+    protected @NotNull Predicate<String> transformerFilter;
 
     public PatchClassLoader(@NotNull PatchTransformer transformer) {
         this(getSystemClassLoader(), transformer);
