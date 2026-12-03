@@ -19,7 +19,9 @@ package io.github.lxgaming.agent;
 import io.github.lxgaming.agent.api.AgentService;
 import io.github.lxgaming.agent.asm.PatchCollection;
 import io.github.lxgaming.agent.configuration.Configuration;
+import io.github.lxgaming.agent.util.Constants;
 import io.github.lxgaming.agent.util.PathUtils;
+import io.github.lxgaming.agent.util.StringUtils;
 
 import java.io.IOException;
 import java.lang.instrument.Instrumentation;
@@ -37,6 +39,17 @@ public class Main {
         Configuration configuration = new Configuration(configPath);
         configuration.load();
         configuration.save();
+
+        String logFile = configuration.getOverride().getString(Constants.Configuration.DEBUG_LOG_FILE);
+        if (StringUtils.isNotBlank(logFile)) {
+            Path logPath = workingDirectory.resolve(logFile);
+            System.setProperty("org.slf4j.simpleLogger.logFile", logPath.toString());
+        }
+
+        String logLevel = configuration.getOverride().getString(Constants.Configuration.DEBUG_LOG_LEVEL);
+        if (StringUtils.isNotBlank(logLevel)) {
+            System.setProperty("org.slf4j.simpleLogger.defaultLogLevel", logLevel);
+        }
 
         PatchCollection patches = new PatchCollection(configuration.getOverride());
         for (AgentService service : AGENT_SERVICES) {
