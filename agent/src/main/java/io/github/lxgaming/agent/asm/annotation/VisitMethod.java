@@ -16,7 +16,6 @@
 
 package io.github.lxgaming.agent.asm.annotation;
 
-
 import org.jetbrains.annotations.NotNull;
 
 import java.lang.annotation.ElementType;

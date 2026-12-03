@@ -43,15 +43,15 @@ public class PatchDescriptor {
     protected @Nullable Object instance;
 
     public PatchDescriptor(@NotNull Class<?> clazz, @NotNull Method method, @NotNull Boolean setting,
-                           @NotNull Visit visit, @NotNull VisitMethod visitMethod, @NotNull MethodHandle methodHandle,
-                           @Nullable Annotation visitInsnAnnotation, @Nullable Object instance) {
+        @NotNull Visit visit, @NotNull VisitMethod visitMethod, @NotNull MethodHandle methodHandle,
+        @Nullable Annotation visitInsnAnnotation, @Nullable Object instance) {
         this(clazz, method, setting, visit, visitMethod, methodHandle);
         this.visitInsnAnnotation = visitInsnAnnotation;
         this.instance = instance;
     }
 
     public PatchDescriptor(@NotNull Class<?> clazz, @NotNull Method method, @NotNull Boolean setting,
-                           @NotNull Visit visit, @NotNull VisitMethod visitMethod, @NotNull MethodHandle methodHandle) {
+        @NotNull Visit visit, @NotNull VisitMethod visitMethod, @NotNull MethodHandle methodHandle) {
         this.clazz = clazz;
         this.method = method;
         this.setting = setting;
@@ -68,7 +68,8 @@ public class PatchDescriptor {
         }
     }
 
-    public void visit(@NotNull ClassNode classNode, @NotNull MethodNode methodNode, @NotNull AbstractInsnNode abstractInsnNode) throws Throwable {
+    public void visit(@NotNull ClassNode classNode, @NotNull MethodNode methodNode,
+        @NotNull AbstractInsnNode abstractInsnNode) throws Throwable {
         if (Modifier.isStatic(method.getModifiers())) {
             methodHandle.invoke(classNode, methodNode, abstractInsnNode);
         } else {

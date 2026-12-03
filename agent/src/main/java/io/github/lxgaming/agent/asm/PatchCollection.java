@@ -246,7 +246,8 @@ public class PatchCollection {
         }
     }
 
-    protected @NotNull Collection<PatchDescriptor> getDescriptors(@NotNull Class<?> clazz, @Nullable Object instance) throws IllegalAccessException {
+    protected @NotNull Collection<PatchDescriptor> getDescriptors(@NotNull Class<?> clazz, @Nullable Object instance)
+        throws IllegalAccessException {
         Visit[] visits = clazz.getDeclaredAnnotationsByType(Visit.class);
         if (visits.length == 0) {
             throw new PatchException(String.format(
@@ -288,12 +289,9 @@ public class PatchCollection {
         return descriptors;
     }
 
-    protected @NotNull PatchDescriptor createDescriptor(@NotNull Class<?> clazz,
-                                                        @NotNull Method method,
-                                                        @NotNull Visit visit,
-                                                        @NotNull VisitMethod visitMethod,
-                                                        @Nullable Annotation visitInsnAnnotation,
-                                                        @Nullable Object instance) throws IllegalAccessException {
+    protected @NotNull PatchDescriptor createDescriptor(@NotNull Class<?> clazz, @NotNull Method method,
+        @NotNull Visit visit, @NotNull VisitMethod visitMethod, @Nullable Annotation visitInsnAnnotation,
+        @Nullable Object instance) throws IllegalAccessException {
         if (Modifier.isAbstract(method.getModifiers())) {
             throw new PatchException(String.format(
                 "Invalid method %s.%s! Cannot be abstract",
@@ -342,9 +340,11 @@ public class PatchCollection {
         method.setAccessible(true);
         MethodHandle methodHandle = LOOKUP.unreflect(method);
         if (Modifier.isStatic(method.getModifiers())) {
-            return new PatchDescriptor(clazz, method, setting, visit, visitMethod, methodHandle, visitInsnAnnotation, null);
+            return new PatchDescriptor(clazz, method, setting, visit, visitMethod, methodHandle, visitInsnAnnotation,
+                null);
         }
 
-        return new PatchDescriptor(clazz, method, setting, visit, visitMethod, methodHandle, visitInsnAnnotation, instance);
+        return new PatchDescriptor(clazz, method, setting, visit, visitMethod, methodHandle, visitInsnAnnotation,
+            instance);
     }
 }
