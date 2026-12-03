@@ -17,89 +17,82 @@
 package io.github.lxgaming.agent.configuration;
 
 import com.typesafe.config.Config;
+import com.typesafe.config.ConfigException;
 import com.typesafe.config.ConfigFactory;
 import com.typesafe.config.ConfigParseOptions;
 import com.typesafe.config.ConfigRenderOptions;
 import com.typesafe.config.ConfigResolveOptions;
-import io.github.lxgaming.agent.util.PathUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.Reader;
-import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
 public class Configuration {
 
-    protected static final ConfigParseOptions DEFAULT_PARSE_OPTIONS = ConfigParseOptions.defaults();
-    protected static final ConfigRenderOptions DEFAULT_RENDER_OPTIONS = ConfigRenderOptions.defaults()
+    protected static final @NotNull ConfigParseOptions DEFAULT_PARSE_OPTIONS = ConfigParseOptions.defaults();
+    protected static final @NotNull ConfigRenderOptions DEFAULT_RENDER_OPTIONS = ConfigRenderOptions.defaults()
         .setOriginComments(false)
         .setJson(false);
-    protected static final ConfigResolveOptions DEFAULT_RESOLVE_OPTIONS = ConfigResolveOptions.defaults();
+    protected static final @NotNull ConfigResolveOptions DEFAULT_RESOLVE_OPTIONS = ConfigResolveOptions.defaults();
 
-    protected final Path configPath;
-    protected Config config;
-    protected Config overrideConfig;
+    protected final @NotNull Path path;
+    protected @Nullable Config config;
+    protected @Nullable Config overrideConfig;
 
-    public Configuration() {
-        this(PathUtils.getWorkingDirectory().resolve("agent.conf"));
+    public Configuration(@NotNull Path path) {
+        this.path = path;
     }
 
-    public Configuration(Path configPath) {
-        this.configPath = configPath;
-    }
+    public synchronized void load() throws IOException {
+        Config externalConfig;
+        try {
+            externalConfig = ConfigFactory.parseFile(path.toFile(), DEFAULT_PARSE_OPTIONS);
+        } catch (ConfigException ex) {
+            throw new IOException("Failed to parse external config", ex);
+        }
 
-    public void loadConfiguration() throws IOException {
-        Config config = deserializeFile(configPath);
+        Config internalConfig;
+        try {
+            internalConfig = ConfigFactory.parseResources(path.getFileName().toString(), DEFAULT_PARSE_OPTIONS);
+        } catch (ConfigException ex) {
+            throw new IOException("Failed to parse internal config", ex);
+        }
+
+        Config config = externalConfig.withFallback(internalConfig);
         this.overrideConfig = ConfigFactory.defaultOverrides().withFallback(config).resolve(DEFAULT_RESOLVE_OPTIONS);
         this.config = config.resolveWith(overrideConfig, DEFAULT_RESOLVE_OPTIONS);
     }
 
-    public void saveConfiguration() throws IOException {
-        serializeFileAsync(configPath, config);
+    public synchronized void save() throws IOException {
+        if (config == null) {
+            throw new IllegalStateException("Config is null");
+        }
+
+        Path parentPath = path.getParent();
+        if (parentPath != null && !Files.exists(parentPath)) {
+            Files.createDirectories(parentPath);
+        }
+
+        String value = config.root().render(DEFAULT_RENDER_OPTIONS);
+        Files.write(path, value.getBytes(StandardCharsets.UTF_8));
     }
 
-    public @Nullable Config getConfig() {
+    public @NotNull Config get() {
+        if (config == null) {
+            throw new IllegalStateException("Config is null");
+        }
+
         return config;
     }
 
-    public @Nullable Config getOverrideConfig() {
+    public @NotNull Config getOverride() {
+        if (overrideConfig == null) {
+            throw new IllegalStateException("Override Config is null");
+        }
+
         return overrideConfig;
-    }
-
-    protected @NotNull Config deserializeFile(@NotNull Path path) throws IOException {
-        Config config = ConfigFactory.empty();
-
-        if (Files.exists(path)) {
-            try (Reader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
-                config = config.withFallback(ConfigFactory.parseReader(reader, DEFAULT_PARSE_OPTIONS));
-            }
-        }
-
-        InputStream inputStream = ClassLoader.getSystemResourceAsStream(path.getFileName().toString());
-        if (inputStream != null) {
-            try (Reader reader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8))) {
-                config = config.withFallback(ConfigFactory.parseReader(reader, DEFAULT_PARSE_OPTIONS));
-            }
-        }
-
-        return config;
-    }
-
-    protected void serializeFileAsync(@NotNull Path path, @NotNull Config config) throws IOException {
-        Path parent = path.getParent();
-        if (parent != null && !Files.exists(parent)) {
-            Files.createDirectories(parent);
-        }
-
-        try (Writer writer = Files.newBufferedWriter(path, StandardCharsets.UTF_8)) {
-            writer.write(config.root().render(DEFAULT_RENDER_OPTIONS));
-        }
     }
 }

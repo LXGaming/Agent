@@ -19,9 +19,11 @@ package io.github.lxgaming.agent;
 import io.github.lxgaming.agent.api.AgentService;
 import io.github.lxgaming.agent.asm.PatchCollection;
 import io.github.lxgaming.agent.configuration.Configuration;
+import io.github.lxgaming.agent.util.PathUtils;
 
 import java.io.IOException;
 import java.lang.instrument.Instrumentation;
+import java.nio.file.Path;
 import java.util.ServiceLoader;
 
 public class Main {
@@ -29,11 +31,14 @@ public class Main {
     private static final ServiceLoader<AgentService> AGENT_SERVICES = ServiceLoader.load(AgentService.class);
 
     public static void premain(String agentArgs, Instrumentation inst) throws IOException {
-        Configuration configuration = new Configuration();
-        configuration.loadConfiguration();
-        configuration.saveConfiguration();
+        Path workingDirectory = PathUtils.getWorkingDirectory();
+        Path configPath = workingDirectory.resolve("agent.conf");
 
-        PatchCollection patches = new PatchCollection(configuration.getOverrideConfig());
+        Configuration configuration = new Configuration(configPath);
+        configuration.load();
+        configuration.save();
+
+        PatchCollection patches = new PatchCollection(configuration.getOverride());
         for (AgentService service : AGENT_SERVICES) {
             service.initialize(patches);
         }
