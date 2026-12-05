@@ -23,6 +23,7 @@ import io.github.lxgaming.agent.asm.annotation.VisitFieldInsn;
 import io.github.lxgaming.agent.asm.annotation.VisitMethod;
 import io.github.lxgaming.agent.asm.annotation.VisitMethodInsn;
 import io.github.lxgaming.agent.asm.exception.PatchException;
+import io.github.lxgaming.agent.asm.model.PatchDescriptor;
 import io.github.lxgaming.agent.util.ASMUtils;
 import io.github.lxgaming.agent.util.ConfigUtils;
 import io.github.lxgaming.agent.util.StringUtils;
@@ -262,8 +263,8 @@ public class PatchCollection {
                 for (VisitMethod visitMethod : method.getDeclaredAnnotationsByType(VisitMethod.class)) {
                     boolean hasVisitor = false;
                     for (Map.Entry<Class<? extends Annotation>, Class<?>[]> entry : INSN_MAPPINGS.entrySet()) {
-                        Annotation visitInsnAnnotation = method.getDeclaredAnnotation(entry.getKey());
-                        if (visitInsnAnnotation == null) {
+                        Annotation visitInsn = method.getDeclaredAnnotation(entry.getKey());
+                        if (visitInsn == null) {
                             continue;
                         }
 
@@ -275,12 +276,12 @@ public class PatchCollection {
                             ));
                         }
 
-                        descriptors.add(createDescriptor(clazz, method, visit, visitMethod, visitInsnAnnotation, instance));
+                        descriptors.add(createDescriptor(clazz, method, instance, visit, visitMethod, visitInsn));
                         hasVisitor = true;
                     }
 
                     if (!hasVisitor) {
-                        descriptors.add(createDescriptor(clazz, method, visit, visitMethod, null, instance));
+                        descriptors.add(createDescriptor(clazz, method, instance, visit, visitMethod, null));
                     }
                 }
             }
@@ -290,8 +291,8 @@ public class PatchCollection {
     }
 
     protected @NotNull PatchDescriptor createDescriptor(@NotNull Class<?> clazz, @NotNull Method method,
-        @NotNull Visit visit, @NotNull VisitMethod visitMethod, @Nullable Annotation visitInsnAnnotation,
-        @Nullable Object instance) throws IllegalAccessException {
+        @Nullable Object instance, @NotNull Visit visit, @NotNull VisitMethod visitMethod,
+        @Nullable Annotation visitInsn) throws IllegalAccessException {
         if (Modifier.isAbstract(method.getModifiers())) {
             throw new PatchException(String.format(
                 "Invalid method %s.%s! Cannot be abstract",
@@ -309,8 +310,8 @@ public class PatchCollection {
         }
 
         Class<?>[] parameterTypes;
-        if (visitInsnAnnotation != null) {
-            parameterTypes = INSN_MAPPINGS.get(visitInsnAnnotation.annotationType());
+        if (visitInsn != null) {
+            parameterTypes = INSN_MAPPINGS.get(visitInsn.annotationType());
         } else {
             parameterTypes = MAPPINGS.get(visitMethod.annotationType());
         }
@@ -325,11 +326,11 @@ public class PatchCollection {
             ));
         }
 
-        Boolean setting = ConfigUtils.getBoolean(config,
+        Boolean enabled = ConfigUtils.getBoolean(config,
             clazz.getDeclaredAnnotation(Setting.class),
             method.getDeclaredAnnotation(Setting.class)
         );
-        if (setting == null) {
+        if (enabled == null) {
             throw new PatchException(String.format(
                 "Missing setting on %s.%s!",
                 clazz.getName(),
@@ -340,11 +341,9 @@ public class PatchCollection {
         method.setAccessible(true);
         MethodHandle methodHandle = LOOKUP.unreflect(method);
         if (Modifier.isStatic(method.getModifiers())) {
-            return new PatchDescriptor(clazz, method, setting, visit, visitMethod, methodHandle, visitInsnAnnotation,
-                null);
+            return new PatchDescriptor(enabled, clazz, method, methodHandle, null, visit, visitMethod, visitInsn);
         }
 
-        return new PatchDescriptor(clazz, method, setting, visit, visitMethod, methodHandle, visitInsnAnnotation,
-            instance);
+        return new PatchDescriptor(enabled, clazz, method, methodHandle, instance, visit, visitMethod, visitInsn);
     }
 }

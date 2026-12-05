@@ -17,6 +17,7 @@
 package io.github.lxgaming.agent.asm;
 
 import com.typesafe.config.Config;
+import io.github.lxgaming.agent.asm.model.PatchDescriptor;
 import io.github.lxgaming.agent.util.ConfigUtils;
 import io.github.lxgaming.agent.util.Constants;
 import io.github.lxgaming.agent.util.PatchUtils;
@@ -55,7 +56,7 @@ public class PatchTransformer {
         ClassNode classNode = null;
         boolean modified = false;
         for (PatchDescriptor descriptor : descriptors) {
-            if (descriptor.getSetting() != Boolean.TRUE) {
+            if (!descriptor.isEnabled()) {
                 continue;
             }
 
@@ -78,15 +79,15 @@ public class PatchTransformer {
                     continue;
                 }
 
-                if (descriptor.getVisitInsnAnnotation() == null) {
-                    descriptor.visit(classNode, methodNode);
+                if (descriptor.getVisitInsn() == null) {
+                    PatchUtils.invoke(descriptor, classNode, methodNode);
                     modified = true;
                     continue;
                 }
 
                 for (AbstractInsnNode insnNode : methodNode.instructions) {
-                    if (PatchUtils.canVisit(insnNode, descriptor.getVisitInsnAnnotation())) {
-                        descriptor.visit(classNode, methodNode, insnNode);
+                    if (PatchUtils.canVisit(insnNode, descriptor.getVisitInsn())) {
+                        PatchUtils.invoke(descriptor, classNode, methodNode, insnNode);
                         modified = true;
                     }
                 }

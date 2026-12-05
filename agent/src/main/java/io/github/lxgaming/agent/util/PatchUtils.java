@@ -20,6 +20,7 @@ import io.github.lxgaming.agent.asm.annotation.Visit;
 import io.github.lxgaming.agent.asm.annotation.VisitFieldInsn;
 import io.github.lxgaming.agent.asm.annotation.VisitMethod;
 import io.github.lxgaming.agent.asm.annotation.VisitMethodInsn;
+import io.github.lxgaming.agent.asm.model.PatchDescriptor;
 import org.jetbrains.annotations.NotNull;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
@@ -28,6 +29,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
 import java.lang.annotation.Annotation;
+import java.lang.reflect.Modifier;
 
 public class PatchUtils {
 
@@ -53,9 +55,9 @@ public class PatchUtils {
     }
 
     @SuppressWarnings("DuplicatedCode")
-    public static boolean canVisit(@NotNull AbstractInsnNode abstractInsnNode, @NotNull Annotation visitInsnAnnotation) {
-        if (visitInsnAnnotation instanceof VisitFieldInsn && abstractInsnNode instanceof FieldInsnNode) {
-            VisitFieldInsn visitInsn = (VisitFieldInsn) visitInsnAnnotation;
+    public static boolean canVisit(@NotNull AbstractInsnNode abstractInsnNode, @NotNull Annotation annotation) {
+        if (annotation instanceof VisitFieldInsn && abstractInsnNode instanceof FieldInsnNode) {
+            VisitFieldInsn visitInsn = (VisitFieldInsn) annotation;
             FieldInsnNode insnNode = (FieldInsnNode) abstractInsnNode;
             return (visitInsn.opcode() == -1 || visitInsn.opcode() == insnNode.getOpcode())
                 && canVisitClass(insnNode.owner, visitInsn.owner())
@@ -63,8 +65,8 @@ public class PatchUtils {
                 && (visitInsn.descriptor().isEmpty() || visitInsn.descriptor().equals(insnNode.desc));
         }
 
-        if (visitInsnAnnotation instanceof VisitMethodInsn && abstractInsnNode instanceof MethodInsnNode) {
-            VisitMethodInsn visitInsn = (VisitMethodInsn) visitInsnAnnotation;
+        if (annotation instanceof VisitMethodInsn && abstractInsnNode instanceof MethodInsnNode) {
+            VisitMethodInsn visitInsn = (VisitMethodInsn) annotation;
             MethodInsnNode insnNode = (MethodInsnNode) abstractInsnNode;
             return (visitInsn.opcode() == -1 || visitInsn.opcode() == insnNode.getOpcode())
                 && canVisitClass(insnNode.owner, visitInsn.owner())
@@ -101,5 +103,23 @@ public class PatchUtils {
         }
 
         return methodDescriptor.equals(visitDescriptor);
+    }
+
+    public static void invoke(@NotNull PatchDescriptor descriptor, @NotNull ClassNode classNode,
+        @NotNull MethodNode methodNode) throws Throwable {
+        if (Modifier.isStatic(descriptor.getMethod().getModifiers())) {
+            descriptor.getMethodHandle().invoke(classNode, methodNode);
+        } else {
+            descriptor.getMethodHandle().invoke(descriptor.getInstance(), classNode, methodNode);
+        }
+    }
+
+    public static void invoke(@NotNull PatchDescriptor descriptor, @NotNull ClassNode classNode,
+        @NotNull MethodNode methodNode, @NotNull AbstractInsnNode insnNode) throws Throwable {
+        if (Modifier.isStatic(descriptor.getMethod().getModifiers())) {
+            descriptor.getMethodHandle().invoke(classNode, methodNode, insnNode);
+        } else {
+            descriptor.getMethodHandle().invoke(descriptor.getInstance(), classNode, methodNode, insnNode);
+        }
     }
 }
