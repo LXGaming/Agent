@@ -17,12 +17,13 @@
 package io.github.lxgaming.agent.asm;
 
 import io.github.lxgaming.agent.util.ASMUtils;
-import io.github.lxgaming.agent.util.IOUtils;
+import io.github.lxgaming.agent.util.Constants;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.function.Predicate;
@@ -91,7 +92,15 @@ public class PatchClassLoader extends ClassLoader {
                 throw new IOException(String.format("Resource %s not found", name));
             }
 
-            bytes = IOUtils.readAllBytes(inputStream);
+            try (ByteArrayOutputStream outputStream = new ByteArrayOutputStream()) {
+                byte[] buffer = new byte[Constants.IO.DEFAULT_BUFFER_SIZE];
+                int read;
+                while ((read = inputStream.read(buffer)) != -1) {
+                    outputStream.write(buffer, 0, read);
+                }
+
+                bytes = outputStream.toByteArray();
+            }
         } catch (IOException ex) {
             logger.error("Encountered an error while reading {}", name, ex);
             throw new ClassNotFoundException(name);

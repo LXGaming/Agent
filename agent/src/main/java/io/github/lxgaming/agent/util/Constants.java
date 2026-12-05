@@ -33,4 +33,12 @@ public final class Constants {
         private Configuration() {
         }
     }
+
+    public static final class IO {
+
+        public static final int DEFAULT_BUFFER_SIZE = 8192;
+
+        private IO() {
+        }
+    }
 }
