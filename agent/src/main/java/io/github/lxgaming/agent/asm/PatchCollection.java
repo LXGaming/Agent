@@ -174,6 +174,12 @@ public class PatchCollection {
         Object instance = createInstance(patchClass);
 
         Collection<PatchDescriptor> descriptors = getDescriptors(patchClass, instance);
+        if (descriptors.isEmpty()) {
+            throw new PatchException(String.format(
+                "Invalid class %s! Missing descriptors",
+                patchClass.getName()
+            ));
+        }
 
         Class<?> clazz = patchClass;
         while (clazz != null && clazz != Object.class) {
