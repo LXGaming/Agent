@@ -47,28 +47,28 @@ public class ClassWriterImpl extends ClassWriter {
     }
 
     @Override
-    protected String getCommonSuperClass(String type1, String type2) {
+    protected String getCommonSuperClass(String left, String right) {
         if (!computed) {
             computeHierarchy(classNode);
             this.computed = true;
         }
 
-        if (getSupers(type2).contains(type1)) {
-            return type1;
+        if (getSupers(right).contains(left)) {
+            return left;
         }
 
-        if (getSupers(type1).contains(type2)) {
-            return type2;
+        if (getSupers(left).contains(right)) {
+            return right;
         }
 
-        if (isInterface(type1) || isInterface(type2)) {
+        if (isInterface(left) || isInterface(right)) {
             return "java/lang/Object";
         }
 
-        String type = type1;
+        String type = left;
         do {
             type = getSuper(type);
-        } while (!getSupers(type2).contains(type));
+        } while (!getSupers(right).contains(type));
 
         return type;
     }
