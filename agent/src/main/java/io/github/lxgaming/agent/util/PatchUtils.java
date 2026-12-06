@@ -16,6 +16,7 @@
 
 package io.github.lxgaming.agent.util;
 
+import io.github.lxgaming.agent.asm.annotation.Clear;
 import io.github.lxgaming.agent.asm.annotation.Setting;
 import io.github.lxgaming.agent.asm.annotation.Visit;
 import io.github.lxgaming.agent.asm.annotation.VisitFieldInsn;
@@ -107,6 +108,22 @@ public class PatchUtils {
         }
 
         return methodDescriptor.equals(visitDescriptor);
+    }
+
+    public static void clear(@NotNull MethodNode methodNode, @NotNull Clear clear) {
+        if (clear.instructions() && methodNode.instructions != null) methodNode.instructions.clear();
+        if (clear.tryCatchBlocks() && methodNode.tryCatchBlocks != null) methodNode.tryCatchBlocks.clear();
+        if (clear.maxStack()) methodNode.maxStack = 0;
+        if (clear.maxLocals()) methodNode.maxLocals = 0;
+        if (clear.localVariables() && methodNode.localVariables != null) methodNode.localVariables.clear();
+        if (clear.visibleLocalVariableAnnotations() && methodNode.visibleLocalVariableAnnotations != null)
+            methodNode.visibleLocalVariableAnnotations.clear();
+        if (clear.invisibleLocalVariableAnnotations() && methodNode.invisibleLocalVariableAnnotations != null)
+            methodNode.invisibleLocalVariableAnnotations.clear();
+    }
+
+    public static @Nullable Clear getClear(@NotNull AnnotatedElement element) {
+        return element.getDeclaredAnnotation(Clear.class);
     }
 
     public static @Nullable Setting getSetting(@NotNull AnnotatedElement element) {

@@ -55,6 +55,7 @@ public class PatchTransformer {
 
     public byte[] transform(@NotNull ClassLoader classLoader, @NotNull String name, byte[] bytes) throws Throwable {
         ClassNode classNode = null;
+        boolean cleared = false;
         boolean modified = false;
         for (PatchDescriptor descriptor : descriptors) {
             if (!descriptor.isEnabled()) {
@@ -81,15 +82,31 @@ public class PatchTransformer {
                 }
 
                 if (descriptor.getVisitInsn() == null) {
+                    if (!cleared && descriptor.getClear() != null) {
+                        PatchUtils.clear(methodNode, descriptor.getClear());
+                        cleared = true;
+                    }
+
                     PatchUtils.invoke(descriptor, classNode, methodNode);
                     modified = true;
                     continue;
                 }
 
                 for (AbstractInsnNode insnNode : methodNode.instructions) {
-                    if (PatchUtils.canVisit(insnNode, descriptor.getVisitInsn())) {
-                        PatchUtils.invoke(descriptor, classNode, methodNode, insnNode);
-                        modified = true;
+                    if (!PatchUtils.canVisit(insnNode, descriptor.getVisitInsn())) {
+                        continue;
+                    }
+
+                    if (!cleared && descriptor.getClear() != null) {
+                        PatchUtils.clear(methodNode, descriptor.getClear());
+                        cleared = true;
+                    }
+
+                    PatchUtils.invoke(descriptor, classNode, methodNode, insnNode);
+                    modified = true;
+
+                    if (cleared) {
+                        break;
                     }
                 }
             }

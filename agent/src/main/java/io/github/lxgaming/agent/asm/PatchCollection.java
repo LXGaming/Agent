@@ -17,6 +17,7 @@
 package io.github.lxgaming.agent.asm;
 
 import com.typesafe.config.Config;
+import io.github.lxgaming.agent.asm.annotation.Clear;
 import io.github.lxgaming.agent.asm.annotation.Setting;
 import io.github.lxgaming.agent.asm.annotation.Visit;
 import io.github.lxgaming.agent.asm.annotation.VisitFieldInsn;
@@ -348,8 +349,11 @@ public class PatchCollection {
             enabled = true;
         }
 
+        Clear clear = PatchUtils.getClear(method);
+
         method.setAccessible(true);
         MethodHandle methodHandle = LOOKUP.unreflect(method);
-        return new PatchDescriptor(enabled, clazz, method, methodHandle, instance, visit, visitMethod, visitInsn);
+        return new PatchDescriptor(enabled, clazz, method, methodHandle, instance, visit, visitMethod, visitInsn,
+            clear);
     }
 }

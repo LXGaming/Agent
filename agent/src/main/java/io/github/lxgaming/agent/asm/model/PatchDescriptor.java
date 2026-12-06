@@ -16,6 +16,7 @@
 
 package io.github.lxgaming.agent.asm.model;
 
+import io.github.lxgaming.agent.asm.annotation.Clear;
 import io.github.lxgaming.agent.asm.annotation.Visit;
 import io.github.lxgaming.agent.asm.annotation.VisitMethod;
 import org.jetbrains.annotations.NotNull;
@@ -42,13 +43,15 @@ public class PatchDescriptor {
     protected final @NotNull Visit visit;
     protected final @NotNull VisitMethod visitMethod;
     protected @Nullable Annotation visitInsn;
+    protected @Nullable Clear clear;
 
     public PatchDescriptor(boolean enabled, @NotNull Class<?> clazz, @NotNull Method method,
         @NotNull MethodHandle methodHandle, @Nullable Object instance, @NotNull Visit visit,
-        @NotNull VisitMethod visitMethod, @Nullable Annotation visitInsn) {
+        @NotNull VisitMethod visitMethod, @Nullable Annotation visitInsn, @Nullable Clear clear) {
         this(enabled, clazz, method, methodHandle, visit, visitMethod);
         this.instance = instance;
         this.visitInsn = visitInsn;
+        this.clear = clear;
     }
 
     public PatchDescriptor(boolean enabled, @NotNull Class<?> clazz, @NotNull Method method,
@@ -93,9 +96,13 @@ public class PatchDescriptor {
         return visitInsn;
     }
 
+    public @Nullable Clear getClear() {
+        return clear;
+    }
+
     @Override
     public int hashCode() {
-        return Objects.hash(enabled, clazz, method, methodHandle, instance, visit, visitMethod, visitInsn);
+        return Objects.hash(enabled, clazz, method, methodHandle, instance, visit, visitMethod, visitInsn, clear);
     }
 
     @Override
@@ -116,7 +123,8 @@ public class PatchDescriptor {
             && Objects.equals(instance, descriptor.instance)
             && Objects.equals(visit, descriptor.visit)
             && Objects.equals(visitMethod, descriptor.visitMethod)
-            && Objects.equals(visitInsn, descriptor.visitInsn);
+            && Objects.equals(visitInsn, descriptor.visitInsn)
+            && Objects.equals(clear, descriptor.clear);
     }
 
     @Override

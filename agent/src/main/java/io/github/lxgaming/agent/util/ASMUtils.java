@@ -29,8 +29,8 @@ public class ASMUtils {
     public static void clear(@NotNull MethodNode methodNode) {
         if (methodNode.instructions != null) methodNode.instructions.clear();
         if (methodNode.tryCatchBlocks != null) methodNode.tryCatchBlocks.clear();
-        methodNode.maxStack = -1;
-        methodNode.maxLocals = -1;
+        methodNode.maxStack = 0;
+        methodNode.maxLocals = 0;
         if (methodNode.localVariables != null) methodNode.localVariables.clear();
         if (methodNode.visibleLocalVariableAnnotations != null) methodNode.visibleLocalVariableAnnotations.clear();
         if (methodNode.invisibleLocalVariableAnnotations != null) methodNode.invisibleLocalVariableAnnotations.clear();
