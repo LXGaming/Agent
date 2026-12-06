@@ -18,8 +18,8 @@ package io.github.lxgaming.agent.asm;
 
 import com.typesafe.config.Config;
 import io.github.lxgaming.agent.asm.model.PatchDescriptor;
+import io.github.lxgaming.agent.asm.util.PatchUtils;
 import io.github.lxgaming.agent.util.Constants;
-import io.github.lxgaming.agent.util.PatchUtils;
 import io.github.lxgaming.agent.util.PathUtils;
 import io.github.lxgaming.agent.util.StringUtils;
 import org.jetbrains.annotations.NotNull;

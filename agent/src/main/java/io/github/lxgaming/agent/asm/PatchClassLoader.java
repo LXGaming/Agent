@@ -16,7 +16,7 @@
 
 package io.github.lxgaming.agent.asm;
 
-import io.github.lxgaming.agent.util.ASMUtils;
+import io.github.lxgaming.agent.asm.util.ASMUtils;
 import io.github.lxgaming.agent.util.Constants;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

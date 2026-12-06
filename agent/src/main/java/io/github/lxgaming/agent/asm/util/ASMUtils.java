@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package io.github.lxgaming.agent.util;
+package io.github.lxgaming.agent.asm.util;
 
 import org.jetbrains.annotations.NotNull;
 import org.objectweb.asm.Label;

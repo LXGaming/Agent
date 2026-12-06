@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package io.github.lxgaming.agent.util;
+package io.github.lxgaming.agent.asm.util;
 
 import io.github.lxgaming.agent.asm.annotation.Clear;
 import io.github.lxgaming.agent.asm.annotation.Setting;
@@ -26,6 +26,7 @@ import io.github.lxgaming.agent.asm.annotation.VisitMethod;
 import io.github.lxgaming.agent.asm.annotation.VisitMethodInsn;
 import io.github.lxgaming.agent.asm.annotation.VisitTypeInsn;
 import io.github.lxgaming.agent.asm.model.PatchDescriptor;
+import io.github.lxgaming.agent.util.StringUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.objectweb.asm.tree.AbstractInsnNode;
