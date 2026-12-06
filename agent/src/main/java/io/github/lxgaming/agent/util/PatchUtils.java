@@ -82,7 +82,7 @@ public class PatchUtils {
     }
 
     public static boolean canVisitClass(@NotNull String className, @NotNull String visitName) {
-        if (StringUtils.isBlank(visitName)) {
+        if (visitName.isEmpty()) {
             return true;
         }
 
@@ -92,7 +92,7 @@ public class PatchUtils {
     }
 
     public static boolean canVisitMethodDescriptor(@NotNull String methodDescriptor, @NotNull String visitDescriptor) {
-        if (StringUtils.isBlank(visitDescriptor)) {
+        if (visitDescriptor.isEmpty()) {
             return true;
         }
 
