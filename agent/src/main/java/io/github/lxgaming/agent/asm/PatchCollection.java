@@ -20,9 +20,12 @@ import com.typesafe.config.Config;
 import io.github.lxgaming.agent.asm.annotation.Clear;
 import io.github.lxgaming.agent.asm.annotation.Setting;
 import io.github.lxgaming.agent.asm.annotation.Visit;
+import io.github.lxgaming.agent.asm.annotation.VisitAbstractInsn;
 import io.github.lxgaming.agent.asm.annotation.VisitFieldInsn;
+import io.github.lxgaming.agent.asm.annotation.VisitInsn;
 import io.github.lxgaming.agent.asm.annotation.VisitMethod;
 import io.github.lxgaming.agent.asm.annotation.VisitMethodInsn;
+import io.github.lxgaming.agent.asm.annotation.VisitTypeInsn;
 import io.github.lxgaming.agent.asm.exception.PatchException;
 import io.github.lxgaming.agent.asm.model.PatchDescriptor;
 import io.github.lxgaming.agent.util.ASMUtils;
@@ -30,10 +33,13 @@ import io.github.lxgaming.agent.util.PatchUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.objectweb.asm.Type;
+import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.FieldInsnNode;
+import org.objectweb.asm.tree.InsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
+import org.objectweb.asm.tree.TypeInsnNode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -65,6 +71,9 @@ public class PatchCollection {
         MAPPINGS.put(VisitMethod.class, new Class[]{ClassNode.class, MethodNode.class});
 
         INSN_MAPPINGS = new LinkedHashMap<>();
+        INSN_MAPPINGS.put(VisitAbstractInsn.class, new Class[]{ClassNode.class, MethodNode.class, AbstractInsnNode.class});
+        INSN_MAPPINGS.put(VisitInsn.class, new Class[]{ClassNode.class, MethodNode.class, InsnNode.class});
+        INSN_MAPPINGS.put(VisitTypeInsn.class, new Class[]{ClassNode.class, MethodNode.class, TypeInsnNode.class});
         INSN_MAPPINGS.put(VisitFieldInsn.class, new Class[]{ClassNode.class, MethodNode.class, FieldInsnNode.class});
         INSN_MAPPINGS.put(VisitMethodInsn.class, new Class[]{ClassNode.class, MethodNode.class, MethodInsnNode.class});
     }
