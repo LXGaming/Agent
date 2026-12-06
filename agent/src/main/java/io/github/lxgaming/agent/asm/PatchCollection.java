@@ -265,31 +265,33 @@ public class PatchCollection {
         }
 
         Collection<PatchDescriptor> descriptors = new ArrayList<>();
-        for (Visit visit : visits) {
-            for (Method method : clazz.getDeclaredMethods()) {
-                for (VisitMethod visitMethod : method.getDeclaredAnnotationsByType(VisitMethod.class)) {
-                    boolean hasVisitor = false;
-                    for (Map.Entry<Class<? extends Annotation>, Class<?>[]> entry : INSN_MAPPINGS.entrySet()) {
-                        Annotation visitInsn = method.getDeclaredAnnotation(entry.getKey());
-                        if (visitInsn == null) {
-                            continue;
-                        }
+        for (Method method : clazz.getDeclaredMethods()) {
+            VisitMethod[] visitMethods = method.getDeclaredAnnotationsByType(VisitMethod.class);
+            if (visitMethods.length == 0) {
+                continue;
+            }
 
-                        if (hasVisitor) {
-                            throw new PatchException(String.format(
-                                "Invalid annotations on %s.%s! Cannot have multiple instruction visitors",
-                                clazz.getName(),
-                                method.getName()
-                            ));
-                        }
+            Annotation visitInsn = null;
+            for (Class<? extends Annotation> annotationClass : INSN_MAPPINGS.keySet()) {
+                Annotation annotation = method.getDeclaredAnnotation(annotationClass);
+                if (annotation == null) {
+                    continue;
+                }
 
-                        descriptors.add(createDescriptor(clazz, method, instance, visit, visitMethod, visitInsn));
-                        hasVisitor = true;
-                    }
+                if (visitInsn != null) {
+                    throw new PatchException(String.format(
+                        "Invalid annotations on %s.%s! Cannot have multiple instruction visitors",
+                        clazz.getName(),
+                        method.getName()
+                    ));
+                }
 
-                    if (!hasVisitor) {
-                        descriptors.add(createDescriptor(clazz, method, instance, visit, visitMethod, null));
-                    }
+                visitInsn = annotation;
+            }
+
+            for (Visit visit : visits) {
+                for (VisitMethod visitMethod : visitMethods) {
+                    descriptors.add(createDescriptor(clazz, method, instance, visit, visitMethod, visitInsn));
                 }
             }
         }
