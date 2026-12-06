@@ -350,10 +350,6 @@ public class PatchCollection {
 
         method.setAccessible(true);
         MethodHandle methodHandle = LOOKUP.unreflect(method);
-        if (Modifier.isStatic(method.getModifiers())) {
-            return new PatchDescriptor(enabled, clazz, method, methodHandle, null, visit, visitMethod, visitInsn);
-        }
-
         return new PatchDescriptor(enabled, clazz, method, methodHandle, instance, visit, visitMethod, visitInsn);
     }
 }
