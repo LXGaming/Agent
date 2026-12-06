@@ -26,7 +26,6 @@ import io.github.lxgaming.agent.asm.exception.PatchException;
 import io.github.lxgaming.agent.asm.model.PatchDescriptor;
 import io.github.lxgaming.agent.util.ASMUtils;
 import io.github.lxgaming.agent.util.PatchUtils;
-import io.github.lxgaming.agent.util.StringUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.objectweb.asm.Type;
@@ -207,13 +206,18 @@ public class PatchCollection {
                 continue;
             }
 
-            if (!String.class.isAssignableFrom(field.getType())) {
+            Object value = config.getValue(setting.value()).unwrapped();
+            if (value == null) {
+                continue;
+            }
+
+            if (!PatchUtils.isAssignable(field.getType(), value.getClass())) {
                 throw new PatchException(String.format(
-                    "Invalid descriptor %s.%s! Expected %s but found %s",
+                    "Invalid assignment %s.%s! Expected %s but found %s",
                     clazz.getName(),
                     field.getName(),
-                    Type.getDescriptor(String.class),
-                    Type.getDescriptor(field.getType())
+                    value.getClass().getName(),
+                    field.getType().getName()
                 ));
             }
 
@@ -237,11 +241,6 @@ public class PatchCollection {
                 Field modifiersField = Field.class.getDeclaredField("modifiers");
                 modifiersField.setAccessible(true);
                 modifiersField.setInt(field, field.getModifiers() & ~Modifier.FINAL);
-            }
-
-            String value = config.getString(setting.value());
-            if (StringUtils.isBlank(value)) {
-                continue;
             }
 
             field.setAccessible(true);

@@ -143,4 +143,23 @@ public class PatchUtils {
             descriptor.getMethodHandle().invoke(descriptor.getInstance(), classNode, methodNode, insnNode);
         }
     }
+
+    public static boolean isAssignable(Class<?> left, Class<?> right) {
+        return left == right
+            || left.isPrimitive() && isAssignablePrimitive(left, right)
+            || right.isPrimitive() && isAssignablePrimitive(right, left)
+            || left.isAssignableFrom(right);
+    }
+
+    public static boolean isAssignablePrimitive(Class<?> left, Class<?> right) {
+        return left == boolean.class && right == Boolean.class
+            || left == char.class && right == Character.class
+            || left == byte.class && right == Byte.class
+            || left == short.class && right == Short.class
+            || left == int.class && right == Integer.class
+            || left == long.class && right == Long.class
+            || left == float.class && right == Float.class
+            || left == double.class && right == Double.class
+            || left == void.class && right == Void.class;
+    }
 }
