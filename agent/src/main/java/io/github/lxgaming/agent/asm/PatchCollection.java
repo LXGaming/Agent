@@ -25,7 +25,7 @@ import io.github.lxgaming.agent.asm.annotation.VisitMethodInsn;
 import io.github.lxgaming.agent.asm.exception.PatchException;
 import io.github.lxgaming.agent.asm.model.PatchDescriptor;
 import io.github.lxgaming.agent.util.ASMUtils;
-import io.github.lxgaming.agent.util.ConfigUtils;
+import io.github.lxgaming.agent.util.PatchUtils;
 import io.github.lxgaming.agent.util.StringUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -197,11 +197,13 @@ public class PatchCollection {
     }
 
     protected void setFields(@NotNull Class<?> clazz, @Nullable Object instance) throws ReflectiveOperationException {
-        Setting classSetting = clazz.getDeclaredAnnotation(Setting.class);
+        if (config == null) {
+            return;
+        }
 
         for (Field field : clazz.getDeclaredFields()) {
-            Setting fieldSetting = field.getDeclaredAnnotation(Setting.class);
-            if (fieldSetting == null) {
+            Setting setting = PatchUtils.getSetting(field);
+            if (setting == null) {
                 continue;
             }
 
@@ -237,13 +239,13 @@ public class PatchCollection {
                 modifiersField.setInt(field, field.getModifiers() & ~Modifier.FINAL);
             }
 
-            String setting = ConfigUtils.getString(config, classSetting, fieldSetting);
-            if (StringUtils.isBlank(setting)) {
+            String value = config.getString(setting.value());
+            if (StringUtils.isBlank(value)) {
                 continue;
             }
 
             field.setAccessible(true);
-            field.set(instance, setting);
+            field.set(instance, value);
         }
     }
 
@@ -326,16 +328,20 @@ public class PatchCollection {
             ));
         }
 
-        Boolean enabled = ConfigUtils.getBoolean(config,
-            clazz.getDeclaredAnnotation(Setting.class),
-            method.getDeclaredAnnotation(Setting.class)
-        );
-        if (enabled == null) {
+        Setting setting = PatchUtils.getSetting(clazz, method);
+        if (setting == null) {
             throw new PatchException(String.format(
                 "Missing setting on %s.%s!",
                 clazz.getName(),
                 method.getName()
             ));
+        }
+
+        boolean enabled;
+        if (config != null) {
+            enabled = config.getBoolean(setting.value());
+        } else {
+            enabled = true;
         }
 
         method.setAccessible(true);

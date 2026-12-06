@@ -16,12 +16,14 @@
 
 package io.github.lxgaming.agent.util;
 
+import io.github.lxgaming.agent.asm.annotation.Setting;
 import io.github.lxgaming.agent.asm.annotation.Visit;
 import io.github.lxgaming.agent.asm.annotation.VisitFieldInsn;
 import io.github.lxgaming.agent.asm.annotation.VisitMethod;
 import io.github.lxgaming.agent.asm.annotation.VisitMethodInsn;
 import io.github.lxgaming.agent.asm.model.PatchDescriptor;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.FieldInsnNode;
@@ -29,6 +31,8 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
 import java.lang.annotation.Annotation;
+import java.lang.reflect.AnnotatedElement;
+import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 
 public class PatchUtils {
@@ -103,6 +107,23 @@ public class PatchUtils {
         }
 
         return methodDescriptor.equals(visitDescriptor);
+    }
+
+    public static @Nullable Setting getSetting(@NotNull AnnotatedElement element) {
+        return element.getDeclaredAnnotation(Setting.class);
+    }
+
+    public static @Nullable Setting getSetting(@NotNull Class<?> clazz, @NotNull Method method) {
+        Setting methodSetting = getSetting(method);
+        if (methodSetting != null) {
+            return methodSetting;
+        }
+
+        return getSetting(clazz);
+    }
+
+    public static @Nullable Setting getSetting(@NotNull PatchDescriptor descriptor) {
+        return getSetting(descriptor.getClazz(), descriptor.getMethod());
     }
 
     public static void invoke(@NotNull PatchDescriptor descriptor, @NotNull ClassNode classNode,

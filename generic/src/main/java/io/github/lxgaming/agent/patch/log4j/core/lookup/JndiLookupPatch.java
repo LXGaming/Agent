@@ -24,7 +24,7 @@ import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.MethodNode;
 
-@Setting(value = "log4j.jndi")
+@Setting(value = "patch.log4j.jndi")
 @Visit(name = "org/apache/logging/log4j/core/lookup/JndiLookup")
 public class JndiLookupPatch {
 

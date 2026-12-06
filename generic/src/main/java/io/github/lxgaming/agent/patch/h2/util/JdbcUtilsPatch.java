@@ -30,7 +30,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-@Setting(value = "h2.jndi")
+@Setting(value = "patch.h2.jndi")
 @Visit(name = "org/h2/util/JdbcUtils")
 public class JdbcUtilsPatch {
 

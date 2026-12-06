@@ -18,9 +18,10 @@ package io.github.lxgaming.agent.asm;
 
 import com.typesafe.config.Config;
 import io.github.lxgaming.agent.asm.model.PatchDescriptor;
-import io.github.lxgaming.agent.util.ConfigUtils;
 import io.github.lxgaming.agent.util.Constants;
 import io.github.lxgaming.agent.util.PatchUtils;
+import io.github.lxgaming.agent.util.PathUtils;
+import io.github.lxgaming.agent.util.StringUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.objectweb.asm.ClassReader;
@@ -107,16 +108,20 @@ public class PatchTransformer {
     }
 
     protected void export(@NotNull String name, byte[] bytes) {
-        try {
-            Path exportPath = ConfigUtils.getPath(config, Constants.Configuration.DEBUG_EXPORT_DIR);
-            if (exportPath == null || ConfigUtils.getBoolean(config, Constants.Configuration.DEBUG_EXPORT) != Boolean.TRUE) {
-                return;
-            }
+        if (config == null || !config.getBoolean(Constants.Configuration.DEBUG_EXPORT)) {
+            return;
+        }
 
-            Path path = exportPath.resolve(name + ".class");
-            Path parent = path.getParent();
-            if (parent != null && !Files.exists(parent)) {
-                Files.createDirectories(parent);
+        String exportDir = config.getString(Constants.Configuration.DEBUG_EXPORT_DIR);
+        if (StringUtils.isBlank(exportDir)) {
+            return;
+        }
+
+        try {
+            Path path = PathUtils.getWorkingDirectory().resolve(exportDir).resolve(name + ".class");
+            Path parentPath = path.getParent();
+            if (parentPath != null && !Files.exists(parentPath)) {
+                Files.createDirectories(parentPath);
             }
 
             Files.write(path, bytes);

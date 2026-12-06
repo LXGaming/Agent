@@ -31,7 +31,7 @@ import org.objectweb.asm.tree.VarInsnNode;
 /**
  * log4j-core v2.7 - v2.14.1
  */
-@Setting(value = "log4j.jndi")
+@Setting(value = "patch.log4j.jndi")
 @Visit(name = "org/apache/logging/log4j/core/pattern/MessagePatternConverter")
 public class MessagePatternConverterPatch {
 
