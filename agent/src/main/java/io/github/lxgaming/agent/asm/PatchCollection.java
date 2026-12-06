@@ -328,18 +328,15 @@ public class PatchCollection {
             ));
         }
 
-        Setting setting = PatchUtils.getSetting(clazz, method);
-        if (setting == null) {
-            throw new PatchException(String.format(
-                "Missing setting on %s.%s!",
-                clazz.getName(),
-                method.getName()
-            ));
-        }
-
         boolean enabled;
         if (config != null) {
-            enabled = config.getBoolean(setting.value());
+            Setting setting = PatchUtils.getSetting(clazz, method);
+            if (setting != null) {
+                enabled = config.getBoolean(setting.value());
+            } else {
+                enabled = true;
+                logger.debug("Missing setting on {}.{}", clazz.getName(), method.getName());
+            }
         } else {
             enabled = true;
         }
