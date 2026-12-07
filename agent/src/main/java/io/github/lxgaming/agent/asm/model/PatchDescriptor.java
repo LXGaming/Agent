@@ -30,20 +30,23 @@ import java.util.Objects;
 
 public class PatchDescriptor {
 
-    // Settings
+    // region Settings
     protected final boolean enabled;
+    // endregion
 
-    // Reflection
+    // region Reflection
     protected final @NotNull Class<?> clazz;
     protected final @NotNull Method method;
     protected final @NotNull MethodHandle methodHandle;
     protected @Nullable Object instance;
+    // endregion
 
-    // Annotations
+    // region Annotations
     protected final @NotNull Visit visit;
     protected final @NotNull VisitMethod visitMethod;
     protected @Nullable Annotation visitInsn;
     protected @Nullable Clear clear;
+    // endregion
 
     public PatchDescriptor(boolean enabled, @NotNull Class<?> clazz, @NotNull Method method,
         @NotNull MethodHandle methodHandle, @Nullable Object instance, @NotNull Visit visit,
