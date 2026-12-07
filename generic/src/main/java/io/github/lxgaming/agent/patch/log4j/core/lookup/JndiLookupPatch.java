@@ -16,6 +16,7 @@
 
 package io.github.lxgaming.agent.patch.log4j.core.lookup;
 
+import io.github.lxgaming.agent.asm.annotation.Clear;
 import io.github.lxgaming.agent.asm.annotation.Setting;
 import io.github.lxgaming.agent.asm.annotation.Visit;
 import io.github.lxgaming.agent.asm.annotation.VisitMethod;
@@ -28,14 +29,13 @@ import org.objectweb.asm.tree.MethodNode;
 @Visit(name = "org/apache/logging/log4j/core/lookup/JndiLookup")
 public class JndiLookupPatch {
 
+    @Clear
     @VisitMethod(
         name = "lookup",
         descriptor = "(Lorg/apache/logging/log4j/core/LogEvent;Ljava/lang/String;)Ljava/lang/String;"
     )
     private void onLookup(ClassNode classNode, MethodNode methodNode) {
-        ASMUtils.clear(methodNode);
         methodNode.visitInsn(Opcodes.ACONST_NULL);
         methodNode.visitInsn(Opcodes.ARETURN);
-        methodNode.visitMaxs(-1, -1);
     }
 }
