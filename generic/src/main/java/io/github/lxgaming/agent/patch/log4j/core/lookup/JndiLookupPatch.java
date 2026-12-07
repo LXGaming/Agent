@@ -35,7 +35,9 @@ public class JndiLookupPatch {
         descriptor = "(Lorg/apache/logging/log4j/core/LogEvent;Ljava/lang/String;)Ljava/lang/String;"
     )
     private void onLookup(ClassNode classNode, MethodNode methodNode) {
+        // region return null;
         methodNode.visitInsn(Opcodes.ACONST_NULL);
         methodNode.visitInsn(Opcodes.ARETURN);
+        // endregion
     }
 }

@@ -46,6 +46,7 @@ public class MessagePatternConverterPatch {
     )
     private void onInit(ClassNode classNode, MethodNode methodNode, FieldInsnNode fieldInsnNode) {
         ASMUtils.insert(methodNode.instructions, fieldInsnNode,
+            // region this.noLookups = true;
             new VarInsnNode(Opcodes.ALOAD, 0),
             new LdcInsnNode(true),
             new FieldInsnNode(
@@ -54,6 +55,7 @@ public class MessagePatternConverterPatch {
                 fieldInsnNode.name,
                 fieldInsnNode.desc
             )
+            // endregion
         );
         methodNode.visitMaxs(-1, -1);
     }
