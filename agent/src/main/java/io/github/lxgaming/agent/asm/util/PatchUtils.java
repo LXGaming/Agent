@@ -26,7 +26,6 @@ import io.github.lxgaming.agent.asm.annotation.VisitMethod;
 import io.github.lxgaming.agent.asm.annotation.VisitMethodInsn;
 import io.github.lxgaming.agent.asm.annotation.VisitTypeInsn;
 import io.github.lxgaming.agent.asm.model.PatchDescriptor;
-import io.github.lxgaming.agent.util.StringUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.objectweb.asm.tree.AbstractInsnNode;
@@ -44,93 +43,54 @@ import java.lang.reflect.Modifier;
 
 public class PatchUtils {
 
+    // Annotations
     public static boolean canVisit(@NotNull String className, @NotNull Visit visit) {
-        return canVisitClass(className, visit.name());
+        return ASMUtils.canVisitClass(className, visit.name());
     }
 
     public static boolean canVisit(@NotNull ClassNode classNode, @NotNull Visit visit) {
-        return (visit.version() == -1 || visit.version() == classNode.version)
-            && (visit.access() == -1 || (classNode.access & visit.access()) == visit.access())
-            && canVisitClass(classNode.name, visit.name())
-            && (visit.signature().isEmpty() || visit.signature().equals(classNode.signature))
-            && canVisitClass(classNode.superName, visit.superName())
-            && (visit.interfaces().length == 0 || StringUtils.containsAll(classNode.interfaces, visit.interfaces()));
+        return ASMUtils.canVisit(classNode, visit.version(), visit.access(), visit.name(), visit.signature(),
+            visit.superName(), visit.interfaces());
     }
 
     public static boolean canVisit(@NotNull MethodNode methodNode, @NotNull VisitMethod visitMethod) {
-        return (visitMethod.access() == -1 || (methodNode.access & visitMethod.access()) == visitMethod.access())
-            && (visitMethod.name().isEmpty() || visitMethod.name().equals(methodNode.name))
-            && canVisitMethodDescriptor(methodNode.desc, visitMethod.descriptor())
-            && (visitMethod.signature().isEmpty() || visitMethod.signature().equals(methodNode.signature))
-            && (visitMethod.exceptions().length == 0 || StringUtils.containsAll(methodNode.exceptions, visitMethod.exceptions()));
+        return ASMUtils.canVisit(methodNode, visitMethod.access(), visitMethod.name(), visitMethod.descriptor(),
+            visitMethod.signature(), visitMethod.exceptions());
     }
 
     public static boolean canVisit(@NotNull AbstractInsnNode abstractInsnNode, @NotNull Annotation annotation) {
         if (annotation instanceof VisitMethodInsn && abstractInsnNode instanceof MethodInsnNode) {
             VisitMethodInsn visitInsn = (VisitMethodInsn) annotation;
             MethodInsnNode insnNode = (MethodInsnNode) abstractInsnNode;
-            return (visitInsn.opcode() == -1 || visitInsn.opcode() == insnNode.getOpcode())
-                && canVisitClass(insnNode.owner, visitInsn.owner())
-                && (visitInsn.name().isEmpty() || visitInsn.name().equals(insnNode.name))
-                && canVisitMethodDescriptor(insnNode.desc, visitInsn.descriptor());
+            return ASMUtils.canVisit(insnNode, visitInsn.opcode(), visitInsn.owner(), visitInsn.name(),
+                visitInsn.descriptor());
         }
 
         if (annotation instanceof VisitFieldInsn && abstractInsnNode instanceof FieldInsnNode) {
             VisitFieldInsn visitInsn = (VisitFieldInsn) annotation;
             FieldInsnNode insnNode = (FieldInsnNode) abstractInsnNode;
-            return (visitInsn.opcode() == -1 || visitInsn.opcode() == insnNode.getOpcode())
-                && canVisitClass(insnNode.owner, visitInsn.owner())
-                && (visitInsn.name().isEmpty() || visitInsn.name().equals(insnNode.name))
-                && (visitInsn.descriptor().isEmpty() || visitInsn.descriptor().equals(insnNode.desc));
+            return ASMUtils.canVisit(insnNode, visitInsn.opcode(), visitInsn.owner(), visitInsn.name(),
+                visitInsn.descriptor());
         }
 
         if (annotation instanceof VisitTypeInsn && abstractInsnNode instanceof TypeInsnNode) {
             VisitTypeInsn visitInsn = (VisitTypeInsn) annotation;
             TypeInsnNode insnNode = (TypeInsnNode) abstractInsnNode;
-            return (visitInsn.opcode() == -1 || visitInsn.opcode() == insnNode.getOpcode())
-                && canVisitClass(insnNode.desc, visitInsn.type());
+            return ASMUtils.canVisit(insnNode, visitInsn.opcode(), visitInsn.type());
         }
 
         if (annotation instanceof VisitInsn && abstractInsnNode instanceof InsnNode) {
             VisitInsn visitInsn = (VisitInsn) annotation;
             InsnNode insnNode = (InsnNode) abstractInsnNode;
-            return (visitInsn.opcode() == -1 || visitInsn.opcode() == insnNode.getOpcode());
+            return ASMUtils.canVisit(insnNode, visitInsn.opcode());
         }
 
         if (annotation instanceof VisitAbstractInsn) {
             VisitAbstractInsn visitInsn = (VisitAbstractInsn) annotation;
-            return (visitInsn.opcode() == -1 || visitInsn.opcode() == abstractInsnNode.getOpcode());
+            return ASMUtils.canVisit(abstractInsnNode, visitInsn.opcode());
         }
 
         return false;
-    }
-
-    public static boolean canVisitClass(@NotNull String className, @NotNull String visitName) {
-        if (visitName.isEmpty()) {
-            return true;
-        }
-
-        return visitName.charAt(visitName.length() - 1) == '/'
-            ? className.startsWith(visitName) // Package
-            : className.equals(visitName); // Class
-    }
-
-    public static boolean canVisitMethodDescriptor(@NotNull String methodDescriptor, @NotNull String visitDescriptor) {
-        if (visitDescriptor.isEmpty()) {
-            return true;
-        }
-
-        int startIndex = visitDescriptor.indexOf('(');
-        int endIndex = visitDescriptor.indexOf(')');
-        if (startIndex == -1 && endIndex == -1) {
-            return methodDescriptor.endsWith(visitDescriptor); // Return Type
-        }
-
-        if (startIndex == 0 && endIndex == visitDescriptor.length() - 1) {
-            return methodDescriptor.startsWith(visitDescriptor); // Parameters
-        }
-
-        return methodDescriptor.equals(visitDescriptor);
     }
 
     public static void clear(@NotNull MethodNode methodNode, @NotNull Clear clear) {
@@ -165,33 +125,35 @@ public class PatchUtils {
     public static @Nullable Setting getSetting(@NotNull PatchDescriptor descriptor) {
         return getSetting(descriptor.getClazz(), descriptor.getMethod());
     }
+    // endregion
 
-    public static void invoke(@NotNull PatchDescriptor descriptor, @NotNull ClassNode classNode,
+    // region Reflection
+    public static @Nullable Object invoke(@NotNull PatchDescriptor descriptor, @NotNull ClassNode classNode,
         @NotNull MethodNode methodNode) throws Throwable {
         if (Modifier.isStatic(descriptor.getMethod().getModifiers())) {
-            descriptor.getMethodHandle().invoke(classNode, methodNode);
+            return descriptor.getMethodHandle().invoke(classNode, methodNode);
         } else {
-            descriptor.getMethodHandle().invoke(descriptor.getInstance(), classNode, methodNode);
+            return descriptor.getMethodHandle().invoke(descriptor.getInstance(), classNode, methodNode);
         }
     }
 
-    public static void invoke(@NotNull PatchDescriptor descriptor, @NotNull ClassNode classNode,
+    public static @Nullable Object invoke(@NotNull PatchDescriptor descriptor, @NotNull ClassNode classNode,
         @NotNull MethodNode methodNode, @NotNull AbstractInsnNode insnNode) throws Throwable {
         if (Modifier.isStatic(descriptor.getMethod().getModifiers())) {
-            descriptor.getMethodHandle().invoke(classNode, methodNode, insnNode);
+            return descriptor.getMethodHandle().invoke(classNode, methodNode, insnNode);
         } else {
-            descriptor.getMethodHandle().invoke(descriptor.getInstance(), classNode, methodNode, insnNode);
+            return descriptor.getMethodHandle().invoke(descriptor.getInstance(), classNode, methodNode, insnNode);
         }
     }
 
-    public static boolean isAssignable(Class<?> left, Class<?> right) {
+    public static boolean isAssignable(@NotNull Class<?> left, @NotNull Class<?> right) {
         return left == right
             || left.isPrimitive() && isAssignablePrimitive(left, right)
             || right.isPrimitive() && isAssignablePrimitive(right, left)
             || left.isAssignableFrom(right);
     }
 
-    public static boolean isAssignablePrimitive(Class<?> left, Class<?> right) {
+    public static boolean isAssignablePrimitive(@NotNull Class<?> left, @NotNull Class<?> right) {
         return left == boolean.class && right == Boolean.class
             || left == char.class && right == Character.class
             || left == byte.class && right == Byte.class
@@ -202,4 +164,5 @@ public class PatchUtils {
             || left == double.class && right == Double.class
             || left == void.class && right == Void.class;
     }
+    // endregion
 }
