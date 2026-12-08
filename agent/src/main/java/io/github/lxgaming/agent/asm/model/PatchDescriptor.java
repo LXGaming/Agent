@@ -38,33 +38,28 @@ public class PatchDescriptor {
     protected final @NotNull Class<?> clazz;
     protected final @NotNull Method method;
     protected final @NotNull MethodHandle methodHandle;
-    protected @Nullable Object instance;
+    protected final @Nullable Object instance;
     // endregion
 
     // region Annotations
     protected final @NotNull Visit visit;
     protected final @NotNull VisitMethod visitMethod;
-    protected @Nullable Annotation visitInsn;
-    protected @Nullable Clear clear;
+    protected final @Nullable Annotation visitInsn;
+    protected final @Nullable Clear clear;
     // endregion
 
     public PatchDescriptor(boolean enabled, @NotNull Class<?> clazz, @NotNull Method method,
         @NotNull MethodHandle methodHandle, @Nullable Object instance, @NotNull Visit visit,
         @NotNull VisitMethod visitMethod, @Nullable Annotation visitInsn, @Nullable Clear clear) {
-        this(enabled, clazz, method, methodHandle, visit, visitMethod);
-        this.instance = instance;
-        this.visitInsn = visitInsn;
-        this.clear = clear;
-    }
-
-    public PatchDescriptor(boolean enabled, @NotNull Class<?> clazz, @NotNull Method method,
-        @NotNull MethodHandle methodHandle, @NotNull Visit visit, @NotNull VisitMethod visitMethod) {
         this.enabled = enabled;
         this.clazz = clazz;
         this.method = method;
         this.methodHandle = methodHandle;
+        this.instance = instance;
         this.visit = visit;
         this.visitMethod = visitMethod;
+        this.visitInsn = visitInsn;
+        this.clear = clear;
     }
 
     public boolean isEnabled() {

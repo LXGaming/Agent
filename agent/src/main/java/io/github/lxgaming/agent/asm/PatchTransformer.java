@@ -39,18 +39,14 @@ import java.util.Collection;
 
 public class PatchTransformer {
 
-    protected final @NotNull Collection<PatchDescriptor> descriptors;
     protected final @NotNull Logger logger;
-    protected @Nullable Config config;
+    protected final @NotNull Collection<PatchDescriptor> descriptors;
+    protected final @Nullable Config config;
 
     public PatchTransformer(@NotNull Collection<PatchDescriptor> descriptors, @Nullable Config config) {
-        this(descriptors);
-        this.config = config;
-    }
-
-    public PatchTransformer(@NotNull Collection<PatchDescriptor> descriptors) {
-        this.descriptors = descriptors;
         this.logger = LoggerFactory.getLogger(getClass());
+        this.descriptors = descriptors;
+        this.config = config;
     }
 
     public byte[] transform(@NotNull ClassLoader classLoader, @NotNull String name, byte[] bytes) throws Throwable {

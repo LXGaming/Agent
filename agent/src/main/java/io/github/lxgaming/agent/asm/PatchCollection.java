@@ -78,20 +78,21 @@ public class PatchCollection {
         INSN_MAPPINGS.put(VisitMethodInsn.class, new Class[]{ClassNode.class, MethodNode.class, MethodInsnNode.class});
     }
 
+    protected final @NotNull Logger logger;
     protected final @NotNull Collection<Class<?>> classes;
     protected final @NotNull Collection<PatchDescriptor> descriptors;
-    protected final @NotNull Logger logger;
-    protected @Nullable Config config;
+    protected final @Nullable Config config;
 
     public PatchCollection(@NotNull Config config) {
-        this(new HashSet<>(), new LinkedHashSet<>());
-        this.config = config;
+        this(new HashSet<>(), new LinkedHashSet<>(), config);
     }
 
-    protected PatchCollection(@NotNull Collection<Class<?>> classes, @NotNull Collection<PatchDescriptor> descriptors) {
+    protected PatchCollection(@NotNull Collection<Class<?>> classes, @NotNull Collection<PatchDescriptor> descriptors,
+        @Nullable Config config) {
+        this.logger = LoggerFactory.getLogger(getClass());
         this.classes = classes;
         this.descriptors = descriptors;
-        this.logger = LoggerFactory.getLogger(getClass());
+        this.config = config;
     }
 
     /**
