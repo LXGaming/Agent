@@ -39,5 +39,6 @@ public class JndiLookupPatch {
         methodNode.visitInsn(Opcodes.ACONST_NULL);
         methodNode.visitInsn(Opcodes.ARETURN);
         // endregion
+        methodNode.visitMaxs(-1, -1);
     }
 }
