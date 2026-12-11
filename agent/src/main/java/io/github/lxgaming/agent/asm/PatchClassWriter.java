@@ -30,7 +30,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-public class ClassWriterImpl extends ClassWriter {
+public class PatchClassWriter extends ClassWriter {
 
     protected static final @NotNull Map<String, String> CLASS_PARENTS = new ConcurrentHashMap<>();
     protected static final @NotNull Map<String, Set<String>> CLASS_HIERARCHIES = new ConcurrentHashMap<>();
@@ -40,7 +40,7 @@ public class ClassWriterImpl extends ClassWriter {
     protected final @NotNull ClassNode classNode;
     protected boolean computed;
 
-    public ClassWriterImpl(int flags, @NotNull ClassLoader classLoader, @NotNull ClassNode classNode) {
+    public PatchClassWriter(int flags, @NotNull ClassLoader classLoader, @NotNull ClassNode classNode) {
         super(flags);
         this.classLoader = classLoader;
         this.classNode = classNode;

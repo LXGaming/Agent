@@ -112,7 +112,7 @@ public class PatchTransformer {
             return null;
         }
 
-        ClassWriter classWriter = new ClassWriterImpl(ClassWriter.COMPUTE_FRAMES, classLoader, classNode);
+        ClassWriter classWriter = new PatchClassWriter(ClassWriter.COMPUTE_FRAMES, classLoader, classNode);
         classNode.accept(classWriter);
 
         byte[] modifiedBytes = classWriter.toByteArray();
