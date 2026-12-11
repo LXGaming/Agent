@@ -20,7 +20,6 @@ import io.github.lxgaming.agent.asm.annotation.Clear;
 import io.github.lxgaming.agent.asm.annotation.Setting;
 import io.github.lxgaming.agent.asm.annotation.Visit;
 import io.github.lxgaming.agent.asm.annotation.VisitMethod;
-import io.github.lxgaming.agent.asm.util.ASMUtils;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.MethodNode;
