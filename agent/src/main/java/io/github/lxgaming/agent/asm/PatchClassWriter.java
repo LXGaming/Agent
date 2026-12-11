@@ -16,6 +16,7 @@
 
 package io.github.lxgaming.agent.asm;
 
+import io.github.lxgaming.agent.util.Constants;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.objectweb.asm.ClassReader;
@@ -62,7 +63,7 @@ public class PatchClassWriter extends ClassWriter {
         }
 
         if (isInterface(left) || isInterface(right)) {
-            return "java/lang/Object";
+            return Constants.Classes.OBJECT;
         }
 
         String type = left;
@@ -123,7 +124,7 @@ public class PatchClassWriter extends ClassWriter {
             hierarchies.add(name);
             hierarchies.addAll(CLASS_HIERARCHIES.get(superName));
         } else {
-            hierarchies.add("java/lang/Object");
+            hierarchies.add(Constants.Classes.OBJECT);
         }
 
         IS_INTERFACE.put(name, (access & Opcodes.ACC_INTERFACE) != 0);

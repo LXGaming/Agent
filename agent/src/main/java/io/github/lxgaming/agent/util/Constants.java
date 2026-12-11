@@ -23,6 +23,14 @@ public final class Constants {
     private Constants() {
     }
 
+    public static final class Classes {
+
+        public static final @NotNull String OBJECT = "java/lang/Object";
+
+        private Classes() {
+        }
+    }
+
     public static final class Configuration {
 
         public static final @NotNull String DEBUG_EXPORT = "debug.export";
