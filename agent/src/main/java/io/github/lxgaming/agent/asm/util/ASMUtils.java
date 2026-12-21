@@ -17,8 +17,7 @@
 package io.github.lxgaming.agent.asm.util;
 
 import io.github.lxgaming.agent.util.StringUtils;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.objectweb.asm.Label;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
@@ -42,7 +41,7 @@ import java.util.List;
 public class ASMUtils {
 
     // region Visits
-    public static boolean canVisitClass(@NotNull String className, @NotNull String visitName) {
+    public static boolean canVisitClass(String className, String visitName) {
         if (visitName.isEmpty()) {
             return true;
         }
@@ -52,7 +51,7 @@ public class ASMUtils {
             : className.equals(visitName); // Class
     }
 
-    public static boolean canVisitMethodDescriptor(@NotNull String methodDescriptor, @NotNull String visitDescriptor) {
+    public static boolean canVisitMethodDescriptor(String methodDescriptor, String visitDescriptor) {
         if (visitDescriptor.isEmpty()) {
             return true;
         }
@@ -70,8 +69,8 @@ public class ASMUtils {
         return methodDescriptor.equals(visitDescriptor); // Exact
     }
 
-    public static boolean canVisit(@NotNull ClassNode classNode, int version, int access, @NotNull String name,
-        @NotNull String signature, @NotNull String superName, @NotNull String[] interfaces) {
+    public static boolean canVisit(ClassNode classNode, int version, int access, String name, String signature,
+        String superName, String[] interfaces) {
         return (version == -1 || version == classNode.version)
             && (access == -1 || (classNode.access & access) == access)
             && canVisitClass(classNode.name, name)
@@ -80,16 +79,15 @@ public class ASMUtils {
             && (interfaces.length == 0 || StringUtils.containsAll(classNode.interfaces, interfaces));
     }
 
-    public static boolean canVisit(@NotNull FieldNode fieldNode, int access, @NotNull String name,
-        @NotNull String descriptor, @NotNull String signature) {
+    public static boolean canVisit(FieldNode fieldNode, int access, String name, String descriptor, String signature) {
         return (access == -1 || (fieldNode.access & access) == access)
             && (name.isEmpty() || name.equals(fieldNode.name))
             && (descriptor.isEmpty() || descriptor.equals(fieldNode.desc))
             && (signature.isEmpty() || signature.equals(fieldNode.signature));
     }
 
-    public static boolean canVisit(@NotNull MethodNode methodNode, int access, @NotNull String name,
-        @NotNull String descriptor, @NotNull String signature, @NotNull String[] exceptions) {
+    public static boolean canVisit(MethodNode methodNode, int access, String name, String descriptor, String signature,
+        String[] exceptions) {
         return (access == -1 || (methodNode.access & access) == access)
             && (name.isEmpty() || name.equals(methodNode.name))
             && canVisitMethodDescriptor(methodNode.desc, descriptor)
@@ -97,29 +95,27 @@ public class ASMUtils {
             && (exceptions.length == 0 || StringUtils.containsAll(methodNode.exceptions, exceptions));
     }
 
-    public static boolean canVisit(@NotNull AbstractInsnNode insnNode, int opcode) {
+    public static boolean canVisit(AbstractInsnNode insnNode, int opcode) {
         return (opcode == -1 || opcode == insnNode.getOpcode());
     }
 
-    public static boolean canVisit(@NotNull InsnNode insnNode, int opcode) {
+    public static boolean canVisit(InsnNode insnNode, int opcode) {
         return canVisit((AbstractInsnNode) insnNode, opcode);
     }
 
-    public static boolean canVisit(@NotNull TypeInsnNode insnNode, int opcode, @NotNull String type) {
+    public static boolean canVisit(TypeInsnNode insnNode, int opcode, String type) {
         return canVisit(insnNode, opcode)
             && canVisitClass(insnNode.desc, type);
     }
 
-    public static boolean canVisit(@NotNull FieldInsnNode insnNode, int opcode, @NotNull String owner,
-        @NotNull String name, @NotNull String descriptor) {
+    public static boolean canVisit(FieldInsnNode insnNode, int opcode, String owner, String name, String descriptor) {
         return canVisit(insnNode, opcode)
             && canVisitClass(insnNode.owner, owner)
             && (name.isEmpty() || name.equals(insnNode.name))
             && (descriptor.isEmpty() || descriptor.equals(insnNode.desc));
     }
 
-    public static boolean canVisit(@NotNull MethodInsnNode insnNode, int opcode, @NotNull String owner,
-        @NotNull String name, @NotNull String descriptor) {
+    public static boolean canVisit(MethodInsnNode insnNode, int opcode, String owner, String name, String descriptor) {
         return canVisit(insnNode, opcode)
             && canVisitClass(insnNode.owner, owner)
             && (name.isEmpty() || name.equals(insnNode.name))
@@ -128,7 +124,7 @@ public class ASMUtils {
     // endregion
 
     // region ClassNode
-    public static boolean addField(@NotNull ClassNode classNode, @NotNull FieldNode fieldNode) {
+    public static boolean addField(ClassNode classNode, FieldNode fieldNode) {
         for (FieldNode field : classNode.fields) {
             if (field.name.equals(fieldNode.name) && field.desc.equals(fieldNode.desc)) {
                 return false;
@@ -138,7 +134,7 @@ public class ASMUtils {
         return classNode.fields.add(fieldNode);
     }
 
-    public static boolean addMethod(@NotNull ClassNode classNode, @NotNull MethodNode methodNode) {
+    public static boolean addMethod(ClassNode classNode, MethodNode methodNode) {
         for (MethodNode method : classNode.methods) {
             if (method.name.equals(methodNode.name) && method.desc.equals(methodNode.desc)) {
                 return false;
@@ -148,8 +144,8 @@ public class ASMUtils {
         return classNode.methods.add(methodNode);
     }
 
-    public static @NotNull List<FieldNode> findFieldNodes(@NotNull ClassNode classNode, int access,
-        @NotNull String name, @NotNull String descriptor, @NotNull String signature) {
+    public static List<FieldNode> findFieldNodes(ClassNode classNode, int access, String name, String descriptor,
+        String signature) {
         List<FieldNode> fieldNodes = new ArrayList<>();
         for (FieldNode fieldNode : classNode.fields) {
             if (canVisit(fieldNode, access, name, descriptor, signature)) {
@@ -160,8 +156,8 @@ public class ASMUtils {
         return fieldNodes;
     }
 
-    public static @NotNull List<MethodNode> findMethodNodes(@NotNull ClassNode classNode, int access,
-        @NotNull String name, @NotNull String descriptor, @NotNull String signature, @NotNull String[] exceptions) {
+    public static List<MethodNode> findMethodNodes(ClassNode classNode, int access, String name, String descriptor,
+        String signature, String[] exceptions) {
         List<MethodNode> methodNodes = new ArrayList<>();
         for (MethodNode methodNode : classNode.methods) {
             if (canVisit(methodNode, access, name, descriptor, signature, exceptions)) {
@@ -174,8 +170,7 @@ public class ASMUtils {
     // endregion
 
     // region MethodNode
-    public static int addArgument(@NotNull MethodNode methodNode, @NotNull String descriptor,
-        @NotNull String signature) {
+    public static int addArgument(MethodNode methodNode, String descriptor, String signature) {
         Type returnType = Type.getReturnType(methodNode.desc);
         Type[] argumentTypes = Type.getArgumentTypes(methodNode.desc);
         Type[] newArgumentTypes = new Type[argumentTypes.length + 1];
@@ -202,7 +197,7 @@ public class ASMUtils {
         return ((methodNode.access & Opcodes.ACC_STATIC) != 0 ? 0 : 1) + argumentIndex;
     }
 
-    public static void clear(@NotNull MethodNode methodNode) {
+    public static void clear(MethodNode methodNode) {
         if (methodNode.instructions != null) methodNode.instructions.clear();
         if (methodNode.tryCatchBlocks != null) methodNode.tryCatchBlocks.clear();
         methodNode.maxStack = 0;
@@ -212,8 +207,8 @@ public class ASMUtils {
         if (methodNode.invisibleLocalVariableAnnotations != null) methodNode.invisibleLocalVariableAnnotations.clear();
     }
 
-    public static @NotNull List<FieldInsnNode> findFieldInsnNodes(@NotNull MethodNode methodNode, int opcode,
-        @NotNull String owner, @NotNull String name, @NotNull String descriptor) {
+    public static List<FieldInsnNode> findFieldInsnNodes(MethodNode methodNode, int opcode, String owner, String name,
+        String descriptor) {
         List<FieldInsnNode> insnNodes = new ArrayList<>();
         for (AbstractInsnNode abstractInsnNode : methodNode.instructions) {
             if (!(abstractInsnNode instanceof FieldInsnNode)) {
@@ -229,8 +224,8 @@ public class ASMUtils {
         return insnNodes;
     }
 
-    public static @NotNull List<MethodInsnNode> findMethodInsnNodes(@NotNull MethodNode methodNode, int opcode,
-        @NotNull String owner, @NotNull String name, @NotNull String descriptor) {
+    public static List<MethodInsnNode> findMethodInsnNodes(MethodNode methodNode, int opcode, String owner, String name,
+        String descriptor) {
         List<MethodInsnNode> insnNodes = new ArrayList<>();
         for (AbstractInsnNode abstractInsnNode : methodNode.instructions) {
             if (!(abstractInsnNode instanceof MethodInsnNode)) {
@@ -246,7 +241,7 @@ public class ASMUtils {
         return insnNodes;
     }
 
-    public static int getNextArgumentIndex(@NotNull MethodNode methodNode) {
+    public static int getNextArgumentIndex(MethodNode methodNode) {
         int nextIndex = (methodNode.access & Opcodes.ACC_STATIC) != 0 ? 0 : 1;
         for (Type argumentType : Type.getArgumentTypes(methodNode.desc)) {
             nextIndex += argumentType.getSize();
@@ -255,7 +250,7 @@ public class ASMUtils {
         return nextIndex;
     }
 
-    public static int getNextVariableIndex(@NotNull MethodNode methodNode) {
+    public static int getNextVariableIndex(MethodNode methodNode) {
         int nextIndex = getNextArgumentIndex(methodNode);
         for (AbstractInsnNode abstractInsnNode : methodNode.instructions) {
             if (abstractInsnNode instanceof VarInsnNode) {
@@ -277,7 +272,7 @@ public class ASMUtils {
     // endregion
 
     // region LabelNode
-    public static @NotNull Label getLabel(@NotNull LabelNode labelNode) {
+    public static Label getLabel(LabelNode labelNode) {
         Label label = labelNode.getLabel();
         if (label.info != labelNode) {
             label.info = labelNode;
@@ -286,7 +281,7 @@ public class ASMUtils {
         return label;
     }
 
-    public static @NotNull LabelNode getLabelNode(@NotNull Label label) {
+    public static LabelNode getLabelNode(Label label) {
         if (!(label.info instanceof LabelNode)) {
             label.info = new LabelNode();
         }
@@ -296,14 +291,14 @@ public class ASMUtils {
     // endregion
 
     // region InsnList
-    public static void add(@NotNull InsnList insnList, @NotNull AbstractInsnNode... insnNodes) {
+    public static void add(InsnList insnList, AbstractInsnNode... insnNodes) {
         for (AbstractInsnNode insnNode : insnNodes) {
             insnList.add(insnNode);
         }
     }
 
-    public static void insert(@NotNull InsnList insnList, @Nullable AbstractInsnNode previousInsn,
-        @NotNull AbstractInsnNode... insnNodes) {
+    public static void insert(InsnList insnList, @Nullable AbstractInsnNode previousInsn,
+        AbstractInsnNode... insnNodes) {
         for (AbstractInsnNode insnNode : insnNodes) {
             if (previousInsn != null) {
                 insnList.insert(previousInsn, insnNode);
@@ -315,8 +310,7 @@ public class ASMUtils {
         }
     }
 
-    public static void insertBefore(@NotNull InsnList insnList, @NotNull AbstractInsnNode nextInsn,
-        @NotNull AbstractInsnNode... insnNodes) {
+    public static void insertBefore(InsnList insnList, AbstractInsnNode nextInsn, AbstractInsnNode... insnNodes) {
         for (AbstractInsnNode insnNode : insnNodes) {
             insnList.insertBefore(nextInsn, insnNode);
         }
@@ -324,11 +318,11 @@ public class ASMUtils {
     // endregion
 
     // region Descriptors
-    public static @NotNull String getInternalName(@NotNull String name) {
+    public static String getInternalName(String name) {
         return name.replace('.', '/');
     }
 
-    public static @NotNull Type[] getTypes(@NotNull Class<?>... classes) {
+    public static Type[] getTypes(Class<?>... classes) {
         Type[] types = new Type[classes.length];
         for (int index = 0; index < classes.length; index++) {
             types[index] = Type.getType(classes[index]);
@@ -339,11 +333,11 @@ public class ASMUtils {
     // endregion
 
     // region Instructions
-    public static void printStackTrace(@NotNull MethodNode methodNode) {
+    public static void printStackTrace(MethodNode methodNode) {
         printStackTrace(methodNode, null);
     }
 
-    public static void printStackTrace(@NotNull MethodNode methodNode, @Nullable String message) {
+    public static void printStackTrace(MethodNode methodNode, @Nullable String message) {
         insert(methodNode.instructions, null,
             // region new Exception(message).printStackTrace();
             new TypeInsnNode(Opcodes.NEW, "java/lang/Exception"),

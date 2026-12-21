@@ -16,18 +16,16 @@
 
 package io.github.lxgaming.agent.util;
 
-import org.jetbrains.annotations.NotNull;
-
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
 public class PathUtils {
 
-    public static @NotNull Path getAbsolutePath(@NotNull String first, @NotNull String... more) {
+    public static Path getAbsolutePath(String first, String... more) {
         return Paths.get(first, more).toAbsolutePath().normalize();
     }
 
-    public static @NotNull Path getWorkingDirectory() {
+    public static Path getWorkingDirectory() {
         String agentDirectory = System.getProperty("agent.dir");
         if (StringUtils.isNotBlank(agentDirectory)) {
             return getAbsolutePath(agentDirectory);

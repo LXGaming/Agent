@@ -26,8 +26,7 @@ import io.github.lxgaming.agent.asm.annotation.VisitMethod;
 import io.github.lxgaming.agent.asm.annotation.VisitMethodInsn;
 import io.github.lxgaming.agent.asm.annotation.VisitTypeInsn;
 import io.github.lxgaming.agent.asm.model.PatchDescriptor;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.FieldInsnNode;
@@ -44,21 +43,21 @@ import java.lang.reflect.Modifier;
 public class PatchUtils {
 
     // Annotations
-    public static boolean canVisit(@NotNull String className, @NotNull Visit visit) {
+    public static boolean canVisit(String className, Visit visit) {
         return ASMUtils.canVisitClass(className, visit.name());
     }
 
-    public static boolean canVisit(@NotNull ClassNode classNode, @NotNull Visit visit) {
+    public static boolean canVisit(ClassNode classNode, Visit visit) {
         return ASMUtils.canVisit(classNode, visit.version(), visit.access(), visit.name(), visit.signature(),
             visit.superName(), visit.interfaces());
     }
 
-    public static boolean canVisit(@NotNull MethodNode methodNode, @NotNull VisitMethod visitMethod) {
+    public static boolean canVisit(MethodNode methodNode, VisitMethod visitMethod) {
         return ASMUtils.canVisit(methodNode, visitMethod.access(), visitMethod.name(), visitMethod.descriptor(),
             visitMethod.signature(), visitMethod.exceptions());
     }
 
-    public static boolean canVisit(@NotNull AbstractInsnNode abstractInsnNode, @NotNull Annotation annotation) {
+    public static boolean canVisit(AbstractInsnNode abstractInsnNode, Annotation annotation) {
         if (annotation instanceof VisitMethodInsn && abstractInsnNode instanceof MethodInsnNode) {
             VisitMethodInsn visitInsn = (VisitMethodInsn) annotation;
             MethodInsnNode insnNode = (MethodInsnNode) abstractInsnNode;
@@ -93,7 +92,7 @@ public class PatchUtils {
         return false;
     }
 
-    public static void clear(@NotNull MethodNode methodNode, @NotNull Clear clear) {
+    public static void clear(MethodNode methodNode, Clear clear) {
         if (clear.instructions() && methodNode.instructions != null) methodNode.instructions.clear();
         if (clear.tryCatchBlocks() && methodNode.tryCatchBlocks != null) methodNode.tryCatchBlocks.clear();
         if (clear.maxStack()) methodNode.maxStack = 0;
@@ -105,15 +104,15 @@ public class PatchUtils {
             methodNode.invisibleLocalVariableAnnotations.clear();
     }
 
-    public static @Nullable Clear getClear(@NotNull AnnotatedElement element) {
+    public static @Nullable Clear getClear(AnnotatedElement element) {
         return element.getDeclaredAnnotation(Clear.class);
     }
 
-    public static @Nullable Setting getSetting(@NotNull AnnotatedElement element) {
+    public static @Nullable Setting getSetting(AnnotatedElement element) {
         return element.getDeclaredAnnotation(Setting.class);
     }
 
-    public static @Nullable Setting getSetting(@NotNull Class<?> clazz, @NotNull Method method) {
+    public static @Nullable Setting getSetting(Class<?> clazz, Method method) {
         Setting methodSetting = getSetting(method);
         if (methodSetting != null) {
             return methodSetting;
@@ -122,14 +121,14 @@ public class PatchUtils {
         return getSetting(clazz);
     }
 
-    public static @Nullable Setting getSetting(@NotNull PatchDescriptor descriptor) {
+    public static @Nullable Setting getSetting(PatchDescriptor descriptor) {
         return getSetting(descriptor.getClazz(), descriptor.getMethod());
     }
     // endregion
 
     // region Reflection
-    public static @Nullable Object invoke(@NotNull PatchDescriptor descriptor, @NotNull ClassNode classNode,
-        @NotNull MethodNode methodNode) throws Throwable {
+    public static @Nullable Object invoke(PatchDescriptor descriptor, ClassNode classNode, MethodNode methodNode)
+        throws Throwable {
         if (Modifier.isStatic(descriptor.getMethod().getModifiers())) {
             return descriptor.getMethodHandle().invoke(classNode, methodNode);
         } else {
@@ -137,8 +136,8 @@ public class PatchUtils {
         }
     }
 
-    public static @Nullable Object invoke(@NotNull PatchDescriptor descriptor, @NotNull ClassNode classNode,
-        @NotNull MethodNode methodNode, @NotNull AbstractInsnNode insnNode) throws Throwable {
+    public static @Nullable Object invoke(PatchDescriptor descriptor, ClassNode classNode, MethodNode methodNode,
+        AbstractInsnNode insnNode) throws Throwable {
         if (Modifier.isStatic(descriptor.getMethod().getModifiers())) {
             return descriptor.getMethodHandle().invoke(classNode, methodNode, insnNode);
         } else {
@@ -146,14 +145,14 @@ public class PatchUtils {
         }
     }
 
-    public static boolean isAssignable(@NotNull Class<?> left, @NotNull Class<?> right) {
+    public static boolean isAssignable(Class<?> left, Class<?> right) {
         return left == right
             || left.isPrimitive() && isAssignablePrimitive(left, right)
             || right.isPrimitive() && isAssignablePrimitive(right, left)
             || left.isAssignableFrom(right);
     }
 
-    public static boolean isAssignablePrimitive(@NotNull Class<?> left, @NotNull Class<?> right) {
+    public static boolean isAssignablePrimitive(Class<?> left, Class<?> right) {
         return left == boolean.class && right == Boolean.class
             || left == char.class && right == Character.class
             || left == byte.class && right == Byte.class

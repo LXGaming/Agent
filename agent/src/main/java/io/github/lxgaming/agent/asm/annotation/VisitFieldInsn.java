@@ -16,8 +16,6 @@
 
 package io.github.lxgaming.agent.asm.annotation;
 
-import org.jetbrains.annotations.NotNull;
-
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -29,9 +27,9 @@ public @interface VisitFieldInsn {
 
     int opcode() default -1;
 
-    @NotNull String owner() default "";
+    String owner() default "";
 
-    @NotNull String name() default "";
+    String name() default "";
 
-    @NotNull String descriptor() default "";
+    String descriptor() default "";
 }

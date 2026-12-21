@@ -11,9 +11,7 @@ base {
 
 dependencies {
     api(project(path = ":agent"))
-    compileJar(project(path = ":agent")) {
-        exclude(group = "org.jetbrains", module = "annotations")
-    }
+    compileJar(project(path = ":agent"))
     compileJar(libs.slf4j.simple)
 }
 

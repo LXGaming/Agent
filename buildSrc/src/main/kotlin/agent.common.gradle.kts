@@ -12,7 +12,7 @@ repositories {
 }
 
 dependencies {
-    implementation(libs.jetbrains.annotations)
+    api(libs.jspecify)
     testImplementation(libs.junit.jupiter)
     testRuntimeOnly(libs.junit.platform)
 }

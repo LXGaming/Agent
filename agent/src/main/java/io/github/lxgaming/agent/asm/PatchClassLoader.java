@@ -18,8 +18,7 @@ package io.github.lxgaming.agent.asm;
 
 import io.github.lxgaming.agent.asm.util.ASMUtils;
 import io.github.lxgaming.agent.util.Constants;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -34,16 +33,16 @@ public class PatchClassLoader extends ClassLoader {
         ClassLoader.registerAsParallelCapable();
     }
 
-    protected final @NotNull Logger logger;
-    protected final @NotNull ClassLoader platformClassLoader;
-    protected final @NotNull PatchTransformer transformer;
-    protected @NotNull Predicate<String> transformerFilter;
+    protected final Logger logger;
+    protected final ClassLoader platformClassLoader;
+    protected final PatchTransformer transformer;
+    protected Predicate<String> transformerFilter;
 
-    public PatchClassLoader(@NotNull PatchTransformer transformer) {
+    public PatchClassLoader(PatchTransformer transformer) {
         this(getSystemClassLoader(), transformer);
     }
 
-    public PatchClassLoader(@Nullable ClassLoader parent, @NotNull PatchTransformer transformer) {
+    public PatchClassLoader(@Nullable ClassLoader parent, PatchTransformer transformer) {
         super(parent);
         this.logger = LoggerFactory.getLogger(getClass());
         this.platformClassLoader = ClassLoader.getSystemClassLoader().getParent();
@@ -51,7 +50,7 @@ public class PatchClassLoader extends ClassLoader {
         this.transformerFilter = name -> true;
     }
 
-    public void addTransformerFilter(@NotNull Predicate<String> filter) {
+    public void addTransformerFilter(Predicate<String> filter) {
         this.transformerFilter = transformerFilter.and(filter);
     }
 
@@ -85,7 +84,7 @@ public class PatchClassLoader extends ClassLoader {
         }
     }
 
-    protected byte[] transform(@NotNull String name) throws ClassNotFoundException {
+    protected byte[] transform(String name) throws ClassNotFoundException {
         byte[] bytes;
         try (InputStream inputStream = getResourceAsStream(name + ".class")) {
             if (inputStream == null) {

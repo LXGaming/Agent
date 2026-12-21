@@ -30,8 +30,7 @@ import io.github.lxgaming.agent.asm.exception.PatchException;
 import io.github.lxgaming.agent.asm.model.PatchDescriptor;
 import io.github.lxgaming.agent.asm.util.ASMUtils;
 import io.github.lxgaming.agent.asm.util.PatchUtils;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.objectweb.asm.Type;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
@@ -60,9 +59,9 @@ import java.util.Map;
 
 public class PatchCollection {
 
-    protected static final @NotNull MethodHandles.Lookup LOOKUP;
-    protected static final @NotNull Map<Class<? extends Annotation>, Class<?>[]> MAPPINGS;
-    protected static final @NotNull Map<Class<? extends Annotation>, Class<?>[]> INSN_MAPPINGS;
+    protected static final MethodHandles.Lookup LOOKUP;
+    protected static final Map<Class<? extends Annotation>, Class<?>[]> MAPPINGS;
+    protected static final Map<Class<? extends Annotation>, Class<?>[]> INSN_MAPPINGS;
 
     static {
         LOOKUP = MethodHandles.lookup();
@@ -78,16 +77,16 @@ public class PatchCollection {
         INSN_MAPPINGS.put(VisitMethodInsn.class, new Class[]{ClassNode.class, MethodNode.class, MethodInsnNode.class});
     }
 
-    protected final @NotNull Logger logger;
-    protected final @NotNull Collection<Class<?>> classes;
-    protected final @NotNull Collection<PatchDescriptor> descriptors;
+    protected final Logger logger;
+    protected final Collection<Class<?>> classes;
+    protected final Collection<PatchDescriptor> descriptors;
     protected final @Nullable Config config;
 
-    public PatchCollection(@NotNull Config config) {
+    public PatchCollection(Config config) {
         this(new HashSet<>(), new LinkedHashSet<>(), config);
     }
 
-    protected PatchCollection(@NotNull Collection<Class<?>> classes, @NotNull Collection<PatchDescriptor> descriptors,
+    protected PatchCollection(Collection<Class<?>> classes, Collection<PatchDescriptor> descriptors,
         @Nullable Config config) {
         this.logger = LoggerFactory.getLogger(getClass());
         this.classes = classes;
@@ -107,7 +106,7 @@ public class PatchCollection {
      *
      * @return the default {@link PatchClassFileTransformer} implementation
      */
-    public @NotNull PatchClassFileTransformer buildClassFileTransformer() {
+    public PatchClassFileTransformer buildClassFileTransformer() {
         return new PatchClassFileTransformer(buildTransformer());
     }
 
@@ -116,7 +115,7 @@ public class PatchCollection {
      *
      * @return the default {@link PatchClassLoader} implementation
      */
-    public @NotNull PatchClassLoader buildClassLoader() {
+    public PatchClassLoader buildClassLoader() {
         return new PatchClassLoader(buildTransformer());
     }
 
@@ -126,7 +125,7 @@ public class PatchCollection {
      * @param parent The parent {@link ClassLoader}
      * @return the default {@link PatchClassLoader} implementation
      */
-    public @NotNull PatchClassLoader buildClassLoader(@Nullable ClassLoader parent) {
+    public PatchClassLoader buildClassLoader(@Nullable ClassLoader parent) {
         return new PatchClassLoader(parent, buildTransformer());
     }
 
@@ -135,7 +134,7 @@ public class PatchCollection {
      *
      * @return the default {@link PatchTransformer} implementation
      */
-    public @NotNull PatchTransformer buildTransformer() {
+    public PatchTransformer buildTransformer() {
         return new PatchTransformer(new LinkedHashSet<>(descriptors), config);
     }
 
@@ -146,7 +145,7 @@ public class PatchCollection {
      * @param patchClass The patch class
      * @return {@code true} if the specified patch class is successfully registered, otherwise {@code false}
      */
-    public boolean register(@NotNull Class<?> patchClass) {
+    public boolean register(Class<?> patchClass) {
         try {
             add(patchClass);
             logger.debug("Registered {}", patchClass);
@@ -165,7 +164,7 @@ public class PatchCollection {
      * @return this {@link PatchCollection} for chaining
      * @throws Exception if an exception was encountered while adding
      */
-    public PatchCollection add(@NotNull Class<?> patchClass) throws Exception {
+    public PatchCollection add(Class<?> patchClass) throws Exception {
         if (classes.contains(patchClass)) {
             throw new IllegalArgumentException(String.format(
                 "%s is already registered",
@@ -202,7 +201,7 @@ public class PatchCollection {
         return this;
     }
 
-    protected @Nullable Object createInstance(@NotNull Class<?> patchClass) throws ReflectiveOperationException {
+    protected @Nullable Object createInstance(Class<?> patchClass) throws ReflectiveOperationException {
         if (Modifier.isAbstract(patchClass.getModifiers()) || Modifier.isInterface(patchClass.getModifiers())) {
             return null;
         }
@@ -212,7 +211,7 @@ public class PatchCollection {
         return constructor.newInstance();
     }
 
-    protected void setFields(@NotNull Class<?> clazz, @Nullable Object instance) throws ReflectiveOperationException {
+    protected void setFields(Class<?> clazz, @Nullable Object instance) throws ReflectiveOperationException {
         if (config == null) {
             return;
         }
@@ -265,7 +264,7 @@ public class PatchCollection {
         }
     }
 
-    protected @NotNull Collection<PatchDescriptor> getDescriptors(@NotNull Class<?> clazz, @Nullable Object instance)
+    protected Collection<PatchDescriptor> getDescriptors(Class<?> clazz, @Nullable Object instance)
         throws IllegalAccessException {
         Visit[] visits = clazz.getDeclaredAnnotationsByType(Visit.class);
         if (visits.length == 0) {
@@ -310,9 +309,8 @@ public class PatchCollection {
         return descriptors;
     }
 
-    protected @NotNull PatchDescriptor createDescriptor(@NotNull Class<?> clazz, @NotNull Method method,
-        @Nullable Object instance, @NotNull Visit visit, @NotNull VisitMethod visitMethod,
-        @Nullable Annotation visitInsn) throws IllegalAccessException {
+    protected PatchDescriptor createDescriptor(Class<?> clazz, Method method, @Nullable Object instance, Visit visit,
+        VisitMethod visitMethod, @Nullable Annotation visitInsn) throws IllegalAccessException {
         if (Modifier.isAbstract(method.getModifiers())) {
             throw new PatchException(String.format(
                 "Invalid method %s.%s! Cannot be abstract",

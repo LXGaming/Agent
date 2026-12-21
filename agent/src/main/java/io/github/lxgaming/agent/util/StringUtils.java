@@ -16,14 +16,13 @@
 
 package io.github.lxgaming.agent.util;
 
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Collection;
 
 public class StringUtils {
 
-    public static boolean containsAll(@NotNull Collection<String> collection, @NotNull String[] strings) {
+    public static boolean containsAll(Collection<String> collection, String[] strings) {
         for (String string : strings) {
             if (!collection.contains(string)) {
                 return false;

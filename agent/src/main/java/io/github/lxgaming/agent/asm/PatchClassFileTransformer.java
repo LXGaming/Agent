@@ -16,7 +16,6 @@
 
 package io.github.lxgaming.agent.asm;
 
-import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -25,10 +24,10 @@ import java.security.ProtectionDomain;
 
 public class PatchClassFileTransformer implements ClassFileTransformer {
 
-    protected final @NotNull Logger logger;
-    protected final @NotNull PatchTransformer transformer;
+    protected final Logger logger;
+    protected final PatchTransformer transformer;
 
-    public PatchClassFileTransformer(@NotNull PatchTransformer transformer) {
+    public PatchClassFileTransformer(PatchTransformer transformer) {
         this.logger = LoggerFactory.getLogger(getClass());
         this.transformer = transformer;
     }

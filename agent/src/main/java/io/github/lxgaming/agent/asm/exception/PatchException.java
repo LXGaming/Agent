@@ -16,7 +16,7 @@
 
 package io.github.lxgaming.agent.asm.exception;
 
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class PatchException extends RuntimeException {
 

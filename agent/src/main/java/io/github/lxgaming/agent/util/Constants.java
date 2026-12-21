@@ -16,8 +16,6 @@
 
 package io.github.lxgaming.agent.util;
 
-import org.jetbrains.annotations.NotNull;
-
 public final class Constants {
 
     private Constants() {
@@ -25,7 +23,7 @@ public final class Constants {
 
     public static final class Classes {
 
-        public static final @NotNull String OBJECT = "java/lang/Object";
+        public static final String OBJECT = "java/lang/Object";
 
         private Classes() {
         }
@@ -33,10 +31,10 @@ public final class Constants {
 
     public static final class Configuration {
 
-        public static final @NotNull String DEBUG_EXPORT = "debug.export";
-        public static final @NotNull String DEBUG_EXPORT_DIR = "debug.export-dir";
-        public static final @NotNull String DEBUG_LOG_FILE = "debug.log-file";
-        public static final @NotNull String DEBUG_LOG_LEVEL = "debug.log-level";
+        public static final String DEBUG_EXPORT = "debug.export";
+        public static final String DEBUG_EXPORT_DIR = "debug.export-dir";
+        public static final String DEBUG_LOG_FILE = "debug.log-file";
+        public static final String DEBUG_LOG_LEVEL = "debug.log-level";
 
         private Configuration() {
         }

@@ -1,5 +1,6 @@
 plugins {
     id("agent.common")
+    id("agent.errorprone")
     id("agent.publish")
     id("agent.resources")
 }

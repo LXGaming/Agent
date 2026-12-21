@@ -17,7 +17,6 @@
 package io.github.lxgaming.agent.api;
 
 import io.github.lxgaming.agent.asm.PatchCollection;
-import org.jetbrains.annotations.NotNull;
 
 public interface AgentService {
 
@@ -26,5 +25,5 @@ public interface AgentService {
      *
      * @param patches The patch collection
      */
-    void initialize(@NotNull PatchCollection patches);
+    void initialize(PatchCollection patches);
 }

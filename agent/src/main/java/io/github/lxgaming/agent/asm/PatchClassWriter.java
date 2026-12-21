@@ -17,8 +17,7 @@
 package io.github.lxgaming.agent.asm;
 
 import io.github.lxgaming.agent.util.Constants;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Opcodes;
@@ -33,15 +32,15 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class PatchClassWriter extends ClassWriter {
 
-    protected static final @NotNull Map<String, String> CLASS_PARENTS = new ConcurrentHashMap<>();
-    protected static final @NotNull Map<String, Set<String>> CLASS_HIERARCHIES = new ConcurrentHashMap<>();
-    protected static final @NotNull Map<String, Boolean> IS_INTERFACE = new ConcurrentHashMap<>();
+    protected static final Map<String, String> CLASS_PARENTS = new ConcurrentHashMap<>();
+    protected static final Map<String, Set<String>> CLASS_HIERARCHIES = new ConcurrentHashMap<>();
+    protected static final Map<String, Boolean> IS_INTERFACE = new ConcurrentHashMap<>();
 
-    protected final @NotNull ClassLoader classLoader;
-    protected final @NotNull ClassNode classNode;
+    protected final ClassLoader classLoader;
+    protected final ClassNode classNode;
     protected boolean computed;
 
-    public PatchClassWriter(int flags, @NotNull ClassLoader classLoader, @NotNull ClassNode classNode) {
+    public PatchClassWriter(int flags, ClassLoader classLoader, ClassNode classNode) {
         super(flags);
         this.classLoader = classLoader;
         this.classNode = classNode;
@@ -75,25 +74,25 @@ public class PatchClassWriter extends ClassWriter {
     }
 
     @Override
-    protected @NotNull ClassLoader getClassLoader() {
+    protected ClassLoader getClassLoader() {
         return classLoader;
     }
 
-    protected @NotNull String getSuper(@NotNull String typeName) {
+    protected String getSuper(String typeName) {
         computeHierarchy(typeName);
         return CLASS_PARENTS.get(typeName);
     }
 
-    protected @NotNull Set<String> getSupers(@NotNull String typeName) {
+    protected Set<String> getSupers(String typeName) {
         computeHierarchy(typeName);
         return CLASS_HIERARCHIES.get(typeName);
     }
 
-    protected boolean isInterface(@NotNull String typeName) {
+    protected boolean isInterface(String typeName) {
         return IS_INTERFACE.get(typeName);
     }
 
-    protected void computeHierarchy(@NotNull ClassNode classNode) {
+    protected void computeHierarchy(ClassNode classNode) {
         if (CLASS_HIERARCHIES.containsKey(classNode.name)) {
             return;
         }
@@ -101,7 +100,7 @@ public class PatchClassWriter extends ClassWriter {
         computeHierarchy(classNode.access, classNode.name, classNode.superName, classNode.interfaces.toArray(new String[0]));
     }
 
-    protected void computeHierarchy(@NotNull String typeName) {
+    protected void computeHierarchy(String typeName) {
         if (CLASS_HIERARCHIES.containsKey(typeName)) {
             return;
         }
@@ -116,7 +115,7 @@ public class PatchClassWriter extends ClassWriter {
         computeHierarchy(classReader.getAccess(), typeName, classReader.getSuperName(), classReader.getInterfaces());
     }
 
-    protected void computeHierarchy(int access, @NotNull String name, @Nullable String superName, @NotNull String[] interfaces) {
+    protected void computeHierarchy(int access, String name, @Nullable String superName, String[] interfaces) {
         Set<String> hierarchies = new HashSet<>();
         if (superName != null) {
             CLASS_PARENTS.put(name, superName);
@@ -137,7 +136,7 @@ public class PatchClassWriter extends ClassWriter {
         CLASS_HIERARCHIES.put(name, hierarchies);
     }
 
-    protected @NotNull InputStream getResourceAsStream(@NotNull String name) throws IOException {
+    protected InputStream getResourceAsStream(String name) throws IOException {
         InputStream resource = getClassLoader().getResourceAsStream(name);
         if (resource != null) {
             return resource;

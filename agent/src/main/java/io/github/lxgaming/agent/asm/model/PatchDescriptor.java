@@ -19,8 +19,7 @@ package io.github.lxgaming.agent.asm.model;
 import io.github.lxgaming.agent.asm.annotation.Clear;
 import io.github.lxgaming.agent.asm.annotation.Visit;
 import io.github.lxgaming.agent.asm.annotation.VisitMethod;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.objectweb.asm.Type;
 
 import java.lang.annotation.Annotation;
@@ -35,22 +34,22 @@ public class PatchDescriptor {
     // endregion
 
     // region Reflection
-    protected final @NotNull Class<?> clazz;
-    protected final @NotNull Method method;
-    protected final @NotNull MethodHandle methodHandle;
+    protected final Class<?> clazz;
+    protected final Method method;
+    protected final MethodHandle methodHandle;
     protected final @Nullable Object instance;
     // endregion
 
     // region Annotations
-    protected final @NotNull Visit visit;
-    protected final @NotNull VisitMethod visitMethod;
+    protected final Visit visit;
+    protected final VisitMethod visitMethod;
     protected final @Nullable Annotation visitInsn;
     protected final @Nullable Clear clear;
     // endregion
 
-    public PatchDescriptor(boolean enabled, @NotNull Class<?> clazz, @NotNull Method method,
-        @NotNull MethodHandle methodHandle, @Nullable Object instance, @NotNull Visit visit,
-        @NotNull VisitMethod visitMethod, @Nullable Annotation visitInsn, @Nullable Clear clear) {
+    public PatchDescriptor(boolean enabled, Class<?> clazz, Method method, MethodHandle methodHandle,
+        @Nullable Object instance, Visit visit, VisitMethod visitMethod, @Nullable Annotation visitInsn,
+        @Nullable Clear clear) {
         this.enabled = enabled;
         this.clazz = clazz;
         this.method = method;
@@ -66,15 +65,15 @@ public class PatchDescriptor {
         return enabled;
     }
 
-    public @NotNull Class<?> getClazz() {
+    public Class<?> getClazz() {
         return clazz;
     }
 
-    public @NotNull Method getMethod() {
+    public Method getMethod() {
         return method;
     }
 
-    public @NotNull MethodHandle getMethodHandle() {
+    public MethodHandle getMethodHandle() {
         return methodHandle;
     }
 
@@ -82,11 +81,11 @@ public class PatchDescriptor {
         return instance;
     }
 
-    public @NotNull Visit getVisit() {
+    public Visit getVisit() {
         return visit;
     }
 
-    public @NotNull VisitMethod getVisitMethod() {
+    public VisitMethod getVisitMethod() {
         return visitMethod;
     }
 

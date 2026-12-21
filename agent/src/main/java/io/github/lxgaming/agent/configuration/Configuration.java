@@ -22,8 +22,7 @@ import com.typesafe.config.ConfigFactory;
 import com.typesafe.config.ConfigParseOptions;
 import com.typesafe.config.ConfigRenderOptions;
 import com.typesafe.config.ConfigResolveOptions;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -32,17 +31,17 @@ import java.nio.file.Path;
 
 public class Configuration {
 
-    protected static final @NotNull ConfigParseOptions DEFAULT_PARSE_OPTIONS = ConfigParseOptions.defaults();
-    protected static final @NotNull ConfigRenderOptions DEFAULT_RENDER_OPTIONS = ConfigRenderOptions.defaults()
+    protected static final ConfigParseOptions DEFAULT_PARSE_OPTIONS = ConfigParseOptions.defaults();
+    protected static final ConfigRenderOptions DEFAULT_RENDER_OPTIONS = ConfigRenderOptions.defaults()
         .setOriginComments(false)
         .setJson(false);
-    protected static final @NotNull ConfigResolveOptions DEFAULT_RESOLVE_OPTIONS = ConfigResolveOptions.defaults();
+    protected static final ConfigResolveOptions DEFAULT_RESOLVE_OPTIONS = ConfigResolveOptions.defaults();
 
-    protected final @NotNull Path path;
+    protected final Path path;
     protected @Nullable Config config;
     protected @Nullable Config overrideConfig;
 
-    public Configuration(@NotNull Path path) {
+    public Configuration(Path path) {
         this.path = path;
     }
 
@@ -80,7 +79,7 @@ public class Configuration {
         Files.write(path, value.getBytes(StandardCharsets.UTF_8));
     }
 
-    public @NotNull Config get() {
+    public Config get() {
         if (config == null) {
             throw new IllegalStateException("Config is null");
         }
@@ -88,7 +87,7 @@ public class Configuration {
         return config;
     }
 
-    public @NotNull Config getOverride() {
+    public Config getOverride() {
         if (overrideConfig == null) {
             throw new IllegalStateException("Override Config is null");
         }

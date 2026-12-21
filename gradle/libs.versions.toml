@@ -1,24 +1,32 @@
 [versions]
 # Libraries
 asm = "9.11.1"
-jetbrains-annotations = "26.1.0"
+errorprone = "2.54.0"
+jspecify = "1.0.1"
 junit = "6.1.3"
+nullaway = "0.14.4"
 slf4j = "2.0.20"
 typesafe-config = "1.4.10"
 
 # Plugins
 gradleup-shadow = "9.6.1"
+ltgt-errorprone = "5.2.0"
+ltgt-nullaway = "3.3.0"
 vanniktech-maven-publish = "0.37.0"
 
 [libraries]
 asm-tree = { module = "org.ow2.asm:asm-tree", version.ref = "asm" }
-jetbrains-annotations = { module = "org.jetbrains:annotations", version.ref = "jetbrains-annotations" }
+errorprone-core = { module = "com.google.errorprone:error_prone_core", version.ref = "errorprone" }
+jspecify = { module = "org.jspecify:jspecify", version.ref = "jspecify" }
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junit" }
 junit-platform = { module = "org.junit.platform:junit-platform-launcher" }
+nullaway = { module = "com.uber.nullaway:nullaway", version.ref = "nullaway" }
 slf4j-api = { module = "org.slf4j:slf4j-api", version.ref = "slf4j" }
 slf4j-simple = { module = "org.slf4j:slf4j-simple", version.ref = "slf4j" }
 typesafe-config = { module = "com.typesafe:config", version.ref = "typesafe-config" }
 
 [plugins]
 gradleup-shadow = { id = "com.gradleup.shadow", version.ref = "gradleup-shadow" }
+ltgt-errorprone = { id = "net.ltgt.errorprone", version.ref = "ltgt-errorprone" }
+ltgt-nullaway = { id = "net.ltgt.nullaway", version.ref = "ltgt-nullaway" }
 vanniktech-maven-publish = { id = "com.vanniktech.maven.publish", version.ref = "vanniktech-maven-publish" }

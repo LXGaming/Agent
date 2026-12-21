@@ -22,8 +22,7 @@ import io.github.lxgaming.agent.asm.util.PatchUtils;
 import io.github.lxgaming.agent.util.Constants;
 import io.github.lxgaming.agent.util.PathUtils;
 import io.github.lxgaming.agent.util.StringUtils;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.tree.AbstractInsnNode;
@@ -39,17 +38,17 @@ import java.util.Collection;
 
 public class PatchTransformer {
 
-    protected final @NotNull Logger logger;
-    protected final @NotNull Collection<PatchDescriptor> descriptors;
+    protected final Logger logger;
+    protected final Collection<PatchDescriptor> descriptors;
     protected final @Nullable Config config;
 
-    public PatchTransformer(@NotNull Collection<PatchDescriptor> descriptors, @Nullable Config config) {
+    public PatchTransformer(Collection<PatchDescriptor> descriptors, @Nullable Config config) {
         this.logger = LoggerFactory.getLogger(getClass());
         this.descriptors = descriptors;
         this.config = config;
     }
 
-    public byte[] transform(@NotNull ClassLoader classLoader, @NotNull String name, byte[] bytes) throws Throwable {
+    public byte[] transform(ClassLoader classLoader, String name, byte[] bytes) throws Throwable {
         ClassNode classNode = null;
         boolean cleared = false;
         boolean modified = false;
@@ -120,7 +119,7 @@ public class PatchTransformer {
         return modifiedBytes;
     }
 
-    protected void export(@NotNull String name, byte[] bytes) {
+    protected void export(String name, byte[] bytes) {
         if (config == null || !config.getBoolean(Constants.Configuration.DEBUG_EXPORT)) {
             return;
         }

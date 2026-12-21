@@ -16,8 +16,6 @@
 
 package io.github.lxgaming.agent.asm.annotation;
 
-import org.jetbrains.annotations.NotNull;
-
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Repeatable;
 import java.lang.annotation.Retention;
@@ -31,18 +29,18 @@ public @interface VisitMethod {
 
     int access() default -1;
 
-    @NotNull String name() default "";
+    String name() default "";
 
-    @NotNull String descriptor() default "";
+    String descriptor() default "";
 
-    @NotNull String signature() default "";
+    String signature() default "";
 
-    @NotNull String[] exceptions() default {};
+    String[] exceptions() default {};
 
     @Retention(RetentionPolicy.RUNTIME)
     @Target(ElementType.METHOD)
     @interface List {
 
-        @NotNull VisitMethod[] value();
+        VisitMethod[] value();
     }
 }

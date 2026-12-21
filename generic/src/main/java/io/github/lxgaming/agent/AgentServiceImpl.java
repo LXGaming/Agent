@@ -21,12 +21,12 @@ import io.github.lxgaming.agent.asm.PatchCollection;
 import io.github.lxgaming.agent.patch.h2.util.JdbcUtilsPatch;
 import io.github.lxgaming.agent.patch.log4j.core.lookup.JndiLookupPatch;
 import io.github.lxgaming.agent.patch.log4j.core.pattern.MessagePatternConverterPatch;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 
 public class AgentServiceImpl implements AgentService {
 
     @Override
-    public void initialize(@NotNull PatchCollection patches) {
+    public void initialize(@NonNull PatchCollection patches) {
         patches.register(JdbcUtilsPatch.class);
         patches.register(JndiLookupPatch.class);
         patches.register(MessagePatternConverterPatch.class);
