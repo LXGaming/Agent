@@ -80,18 +80,18 @@ public class PatchClassWriter extends ClassWriter {
         return classLoader;
     }
 
-    protected String getSuper(String typeName) {
-        computeHierarchy(typeName);
-        return Objects.requireNonNull(CLASS_PARENTS.get(typeName));
+    protected String getSuper(String name) {
+        computeHierarchy(name);
+        return Objects.requireNonNull(CLASS_PARENTS.get(name));
     }
 
-    protected Set<String> getSupers(String typeName) {
-        computeHierarchy(typeName);
-        return Objects.requireNonNull(CLASS_HIERARCHIES.get(typeName));
+    protected Set<String> getSupers(String name) {
+        computeHierarchy(name);
+        return Objects.requireNonNull(CLASS_HIERARCHIES.get(name));
     }
 
-    protected boolean isInterface(String typeName) {
-        return Objects.requireNonNull(IS_INTERFACE.get(typeName));
+    protected boolean isInterface(String name) {
+        return Objects.requireNonNull(IS_INTERFACE.get(name));
     }
 
     protected void computeHierarchy(ClassNode classNode) {
@@ -102,19 +102,19 @@ public class PatchClassWriter extends ClassWriter {
         computeHierarchy(classNode.access, classNode.name, classNode.superName, classNode.interfaces.toArray(new String[0]));
     }
 
-    protected void computeHierarchy(String typeName) {
-        if (CLASS_HIERARCHIES.containsKey(typeName)) {
+    protected void computeHierarchy(String name) {
+        if (CLASS_HIERARCHIES.containsKey(name)) {
             return;
         }
 
         ClassReader classReader;
-        try (InputStream inputStream = getResourceAsStream(ASMUtils.getResourceName(typeName))) {
+        try (InputStream inputStream = getResourceAsStream(ASMUtils.getResourceName(name))) {
             classReader = new ClassReader(inputStream);
         } catch (IOException ex) {
             throw new RuntimeException(ex);
         }
 
-        computeHierarchy(classReader.getAccess(), typeName, classReader.getSuperName(), classReader.getInterfaces());
+        computeHierarchy(classReader.getAccess(), name, classReader.getSuperName(), classReader.getInterfaces());
     }
 
     protected void computeHierarchy(int access, String name, @Nullable String superName, String[] interfaces) {
