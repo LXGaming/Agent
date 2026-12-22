@@ -48,7 +48,7 @@ public class PatchTransformer {
         this.config = config;
     }
 
-    public byte[] transform(ClassLoader classLoader, String name, byte[] bytes) throws Throwable {
+    public byte @Nullable [] transform(ClassLoader classLoader, String name, byte[] bytes) throws Throwable {
         ClassNode classNode = null;
         boolean cleared = false;
         boolean modified = false;

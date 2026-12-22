@@ -37,6 +37,7 @@ import org.objectweb.asm.tree.VarInsnNode;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class ASMUtils {
 
@@ -274,7 +275,7 @@ public class ASMUtils {
     // region LabelNode
     public static Label getLabel(LabelNode labelNode) {
         Label label = labelNode.getLabel();
-        if (label.info != labelNode) {
+        if (!Objects.equals(label.info, labelNode)) {
             label.info = labelNode;
         }
 

@@ -16,6 +16,7 @@
 
 package io.github.lxgaming.agent.util;
 
+@SuppressWarnings("AvoidCommonTypeNames")
 public final class Constants {
 
     private Constants() {

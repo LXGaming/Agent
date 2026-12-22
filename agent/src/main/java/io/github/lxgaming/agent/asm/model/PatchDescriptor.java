@@ -103,25 +103,21 @@ public class PatchDescriptor {
     }
 
     @Override
-    public boolean equals(Object obj) {
-        if (this == obj) {
-            return true;
-        }
-
-        if (obj == null || getClass() != obj.getClass()) {
+    public boolean equals(Object o) {
+        if (!(o instanceof PatchDescriptor)) {
             return false;
         }
 
-        PatchDescriptor descriptor = (PatchDescriptor) obj;
-        return enabled == descriptor.enabled
-            && Objects.equals(clazz, descriptor.clazz)
-            && Objects.equals(method, descriptor.method)
-            && Objects.equals(methodHandle, descriptor.methodHandle)
-            && Objects.equals(instance, descriptor.instance)
-            && Objects.equals(visit, descriptor.visit)
-            && Objects.equals(visitMethod, descriptor.visitMethod)
-            && Objects.equals(visitInsn, descriptor.visitInsn)
-            && Objects.equals(clear, descriptor.clear);
+        PatchDescriptor that = (PatchDescriptor) o;
+        return enabled == that.enabled
+            && Objects.equals(clazz, that.clazz)
+            && Objects.equals(method, that.method)
+            && Objects.equals(methodHandle, that.methodHandle)
+            && Objects.equals(instance, that.instance)
+            && Objects.equals(visit, that.visit)
+            && Objects.equals(visitMethod, that.visitMethod)
+            && Objects.equals(visitInsn, that.visitInsn)
+            && Objects.equals(clear, that.clear);
     }
 
     @Override

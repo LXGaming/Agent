@@ -16,6 +16,7 @@
 
 package io.github.lxgaming.agent.asm;
 
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -33,8 +34,10 @@ public class PatchClassFileTransformer implements ClassFileTransformer {
     }
 
     @Override
-    public byte[] transform(ClassLoader loader, String className, Class<?> classBeingRedefined, ProtectionDomain protectionDomain, byte[] classfileBuffer) {
-        if (loader == null || className == null) {
+    public byte @Nullable [] transform(@Nullable ClassLoader loader, @Nullable String className,
+        @Nullable Class<?> classBeingRedefined, @Nullable ProtectionDomain protectionDomain,
+        byte @Nullable [] classfileBuffer) {
+        if (loader == null || className == null || classfileBuffer == null) {
             return null;
         }
 

@@ -27,6 +27,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.HashSet;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -80,16 +81,16 @@ public class PatchClassWriter extends ClassWriter {
 
     protected String getSuper(String typeName) {
         computeHierarchy(typeName);
-        return CLASS_PARENTS.get(typeName);
+        return Objects.requireNonNull(CLASS_PARENTS.get(typeName));
     }
 
     protected Set<String> getSupers(String typeName) {
         computeHierarchy(typeName);
-        return CLASS_HIERARCHIES.get(typeName);
+        return Objects.requireNonNull(CLASS_HIERARCHIES.get(typeName));
     }
 
     protected boolean isInterface(String typeName) {
-        return IS_INTERFACE.get(typeName);
+        return Objects.requireNonNull(IS_INTERFACE.get(typeName));
     }
 
     protected void computeHierarchy(ClassNode classNode) {

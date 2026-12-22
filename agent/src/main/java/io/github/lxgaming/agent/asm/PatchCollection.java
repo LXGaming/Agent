@@ -327,11 +327,23 @@ public class PatchCollection {
             ));
         }
 
+        Class<?> annotationType;
         Class<?>[] parameterTypes;
         if (visitInsn != null) {
-            parameterTypes = INSN_MAPPINGS.get(visitInsn.annotationType());
+            annotationType = visitInsn.annotationType();
+            parameterTypes = INSN_MAPPINGS.get(annotationType);
         } else {
-            parameterTypes = MAPPINGS.get(visitMethod.annotationType());
+            annotationType = visitMethod.annotationType();
+            parameterTypes = MAPPINGS.get(annotationType);
+        }
+
+        if (parameterTypes == null) {
+            throw new PatchException(String.format(
+                "Invalid annotation on %s.%s! Cannot find parameter types for %s",
+                clazz.getName(),
+                method.getName(),
+                annotationType.getName()
+            ));
         }
 
         if (!Arrays.equals(method.getParameterTypes(), parameterTypes) || method.getReturnType() != Void.TYPE) {
