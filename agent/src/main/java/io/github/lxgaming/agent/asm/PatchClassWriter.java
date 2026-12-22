@@ -16,6 +16,7 @@
 
 package io.github.lxgaming.agent.asm;
 
+import io.github.lxgaming.agent.asm.util.ASMUtils;
 import io.github.lxgaming.agent.util.Constants;
 import org.jspecify.annotations.Nullable;
 import org.objectweb.asm.ClassReader;
@@ -107,7 +108,7 @@ public class PatchClassWriter extends ClassWriter {
         }
 
         ClassReader classReader;
-        try (InputStream inputStream = getResourceAsStream(typeName + ".class")) {
+        try (InputStream inputStream = getResourceAsStream(ASMUtils.getResourceName(typeName))) {
             classReader = new ClassReader(inputStream);
         } catch (IOException ex) {
             throw new RuntimeException(ex);

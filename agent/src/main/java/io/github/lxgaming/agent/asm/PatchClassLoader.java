@@ -86,7 +86,7 @@ public class PatchClassLoader extends ClassLoader {
 
     protected byte[] transform(String name) throws ClassNotFoundException {
         byte[] bytes;
-        try (InputStream inputStream = getResourceAsStream(name + ".class")) {
+        try (InputStream inputStream = getResourceAsStream(ASMUtils.getResourceName(name))) {
             if (inputStream == null) {
                 throw new IOException(String.format("Resource %s not found", name));
             }

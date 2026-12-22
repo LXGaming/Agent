@@ -323,6 +323,10 @@ public class ASMUtils {
         return name.replace('.', '/');
     }
 
+    public static String getResourceName(String name) {
+        return name + ".class";
+    }
+
     public static Type[] getTypes(Class<?>... classes) {
         Type[] types = new Type[classes.length];
         for (int index = 0; index < classes.length; index++) {

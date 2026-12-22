@@ -18,6 +18,7 @@ package io.github.lxgaming.agent.asm;
 
 import com.typesafe.config.Config;
 import io.github.lxgaming.agent.asm.model.PatchDescriptor;
+import io.github.lxgaming.agent.asm.util.ASMUtils;
 import io.github.lxgaming.agent.asm.util.PatchUtils;
 import io.github.lxgaming.agent.util.Constants;
 import io.github.lxgaming.agent.util.PathUtils;
@@ -130,7 +131,7 @@ public class PatchTransformer {
         }
 
         try {
-            Path path = PathUtils.getWorkingDirectory().resolve(exportDir).resolve(name + ".class");
+            Path path = PathUtils.getWorkingDirectory().resolve(exportDir).resolve(ASMUtils.getResourceName(name));
             Path parentPath = path.getParent();
             if (parentPath != null && !Files.exists(parentPath)) {
                 Files.createDirectories(parentPath);
