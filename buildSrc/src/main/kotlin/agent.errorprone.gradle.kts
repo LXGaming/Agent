@@ -62,6 +62,10 @@ val generatePackageInfo = tasks.register("generatePackageInfo") {
                 .distinct()
                 .forEach { (path, value) ->
                     val packageName = path.replace(File.separatorChar, '.')
+                    if (packageName.isEmpty()) {
+                        return@forEach
+                    }
+
                     val file = outputDir.file("${path}/package-info.java").asFile
                     if (!value) {
                         if (file.exists()) {
