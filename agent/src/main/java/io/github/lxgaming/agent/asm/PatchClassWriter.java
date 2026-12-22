@@ -26,6 +26,7 @@ import org.objectweb.asm.tree.ClassNode;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Objects;
@@ -99,7 +100,7 @@ public class PatchClassWriter extends ClassWriter {
             return;
         }
 
-        computeHierarchy(classNode.access, classNode.name, classNode.superName, classNode.interfaces.toArray(new String[0]));
+        computeHierarchy(classNode.access, classNode.name, classNode.superName, classNode.interfaces);
     }
 
     protected void computeHierarchy(String name) {
@@ -114,10 +115,11 @@ public class PatchClassWriter extends ClassWriter {
             throw new RuntimeException(ex);
         }
 
-        computeHierarchy(classReader.getAccess(), name, classReader.getSuperName(), classReader.getInterfaces());
+        computeHierarchy(classReader.getAccess(), classReader.getClassName(), classReader.getSuperName(),
+            Arrays.asList(classReader.getInterfaces()));
     }
 
-    protected void computeHierarchy(int access, String name, @Nullable String superName, String[] interfaces) {
+    protected void computeHierarchy(int access, String name, @Nullable String superName, Iterable<String> interfaces) {
         Set<String> hierarchies = new HashSet<>();
         if (superName != null) {
             CLASS_PARENTS.put(name, superName);
