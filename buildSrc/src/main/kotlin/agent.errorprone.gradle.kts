@@ -70,6 +70,7 @@ val generatePackageInfo = tasks.register("generatePackageInfo") {
                     if (!value) {
                         if (file.exists()) {
                             file.delete()
+                            logger.info("Deleted {}", file.absolutePath)
                         }
 
                         return@forEach
@@ -86,6 +87,7 @@ val generatePackageInfo = tasks.register("generatePackageInfo") {
                         import org.jspecify.annotations.NullMarked;
                         """.trimIndent()
                     )
+                    logger.info("Generated {}", file.absolutePath)
                 }
         }
     }
