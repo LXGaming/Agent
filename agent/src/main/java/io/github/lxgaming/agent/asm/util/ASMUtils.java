@@ -320,6 +320,10 @@ public class ASMUtils {
     // endregion
 
     // region Descriptors
+    public static String getExternalName(String name) {
+        return name.replace('/', '.');
+    }
+
     public static String getInternalName(String name) {
         return name.replace('.', '/');
     }

@@ -56,6 +56,10 @@ public class PatchClassLoader extends ClassLoader {
         return transformerExclusions.add(exclusion);
     }
 
+    public @Nullable Class<?> getLoadedClass(String name) {
+        return findLoadedClass(name);
+    }
+
     @Override
     protected Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundException {
         synchronized (getClassLoadingLock(name)) {

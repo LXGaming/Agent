@@ -68,12 +68,12 @@ public class PatchClassWriter extends ClassWriter {
             return Constants.Classes.OBJECT;
         }
 
-        String type = left;
+        String name = left;
         do {
-            type = getSuper(type);
-        } while (!getSupers(right).contains(type));
+            name = getSuper(name);
+        } while (!getSupers(right).contains(name));
 
-        return type;
+        return name;
     }
 
     @Override
@@ -108,15 +108,56 @@ public class PatchClassWriter extends ClassWriter {
             return;
         }
 
-        ClassReader classReader;
-        try (InputStream inputStream = getResourceAsStream(ASMUtils.getResourceName(name))) {
-            classReader = new ClassReader(inputStream);
-        } catch (IOException ex) {
-            throw new RuntimeException(ex);
+        Class<?> clazz;
+        if (classLoader instanceof PatchClassLoader) {
+            clazz = ((PatchClassLoader) classLoader).getLoadedClass(ASMUtils.getExternalName(name));
+        } else {
+            clazz = null;
         }
 
-        computeHierarchy(classReader.getAccess(), classReader.getClassName(), classReader.getSuperName(),
-            Arrays.asList(classReader.getInterfaces()));
+        if (clazz != null) {
+            computeHierarchy(name, clazz);
+        } else {
+            ClassReader classReader;
+            try (InputStream inputStream = getResourceAsStream(ASMUtils.getResourceName(name))) {
+                classReader = new ClassReader(inputStream);
+            } catch (IOException ex) {
+                throw new RuntimeException(ex);
+            }
+
+            computeHierarchy(classReader.getAccess(), classReader.getClassName(), classReader.getSuperName(),
+                Arrays.asList(classReader.getInterfaces()));
+        }
+    }
+
+    protected void computeHierarchy(String name, Class<?> clazz) {
+        Set<String> hierarchies = new HashSet<>();
+        Class<?> superClass = clazz.getSuperclass();
+        if (superClass != null) {
+            String superName = ASMUtils.getInternalName(superClass.getName());
+            CLASS_PARENTS.put(name, superName);
+            if (!CLASS_HIERARCHIES.containsKey(superName)) {
+                computeHierarchy(superName, superClass);
+            }
+
+            hierarchies.add(name);
+            hierarchies.addAll(CLASS_HIERARCHIES.get(superName));
+        } else {
+            hierarchies.add(Constants.Classes.OBJECT);
+        }
+
+        IS_INTERFACE.put(name, clazz.isInterface());
+        for (Class<?> interfaceClass : clazz.getInterfaces()) {
+            String interfaceName = ASMUtils.getInternalName(interfaceClass.getName());
+            if (!CLASS_HIERARCHIES.containsKey(interfaceName)) {
+                computeHierarchy(interfaceName, interfaceClass);
+            }
+
+            hierarchies.add(interfaceName);
+            hierarchies.addAll(CLASS_HIERARCHIES.get(interfaceName));
+        }
+
+        CLASS_HIERARCHIES.put(name, hierarchies);
     }
 
     protected void computeHierarchy(int access, String name, @Nullable String superName, Iterable<String> interfaces) {
