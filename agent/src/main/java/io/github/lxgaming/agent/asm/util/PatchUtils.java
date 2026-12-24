@@ -127,6 +127,15 @@ public class PatchUtils {
     // endregion
 
     // region Reflection
+    public static ClassLoader getPlatformClassLoader() {
+        ClassLoader classLoader = ClassLoader.getSystemClassLoader();
+        if (classLoader.getParent() != null) {
+            return classLoader.getParent();
+        }
+
+        return classLoader;
+    }
+
     public static @Nullable Object invoke(PatchDescriptor descriptor, ClassNode classNode, MethodNode methodNode)
         throws Throwable {
         if (Modifier.isStatic(descriptor.getMethod().getModifiers())) {

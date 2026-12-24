@@ -17,6 +17,7 @@
 package io.github.lxgaming.agent.asm;
 
 import io.github.lxgaming.agent.asm.util.ASMUtils;
+import io.github.lxgaming.agent.asm.util.PatchUtils;
 import io.github.lxgaming.agent.util.Constants;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -45,7 +46,7 @@ public class PatchClassLoader extends ClassLoader {
     public PatchClassLoader(@Nullable ClassLoader parent, PatchTransformer transformer) {
         super(parent);
         this.logger = LoggerFactory.getLogger(getClass());
-        this.platformClassLoader = ClassLoader.getSystemClassLoader().getParent();
+        this.platformClassLoader = PatchUtils.getPlatformClassLoader();
         this.transformer = transformer;
         this.transformerFilter = name -> true;
     }
