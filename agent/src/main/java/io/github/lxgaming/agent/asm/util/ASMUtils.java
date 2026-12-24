@@ -47,7 +47,8 @@ public class ASMUtils {
             return true;
         }
 
-        return visitName.charAt(visitName.length() - 1) == '/'
+        char character = visitName.charAt(visitName.length() - 1);
+        return character == '/' || character == '.'
             ? className.startsWith(visitName) // Package
             : className.equals(visitName); // Class
     }

@@ -26,7 +26,8 @@ import org.slf4j.LoggerFactory;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.function.Predicate;
+import java.util.HashSet;
+import java.util.Set;
 
 public class PatchClassLoader extends ClassLoader {
 
@@ -36,8 +37,8 @@ public class PatchClassLoader extends ClassLoader {
 
     protected final Logger logger;
     protected final ClassLoader platformClassLoader;
+    protected final Set<String> transformerExclusions;
     protected final PatchTransformer transformer;
-    protected Predicate<String> transformerFilter;
 
     public PatchClassLoader(PatchTransformer transformer) {
         this(getSystemClassLoader(), transformer);
@@ -47,12 +48,12 @@ public class PatchClassLoader extends ClassLoader {
         super(parent);
         this.logger = LoggerFactory.getLogger(getClass());
         this.platformClassLoader = PatchUtils.getPlatformClassLoader();
+        this.transformerExclusions = new HashSet<>();
         this.transformer = transformer;
-        this.transformerFilter = name -> true;
     }
 
-    public void addTransformerFilter(Predicate<String> filter) {
-        this.transformerFilter = transformerFilter.and(filter);
+    public boolean addTransformerExclusion(String exclusion) {
+        return transformerExclusions.add(exclusion);
     }
 
     @Override
@@ -68,7 +69,7 @@ public class PatchClassLoader extends ClassLoader {
             }
 
             if (c == null) {
-                if (transformerFilter.test(name)) {
+                if (canVisit(name)) {
                     String internalName = ASMUtils.getInternalName(name);
                     byte[] bytes = transform(internalName);
                     c = defineClass(name, bytes, 0, bytes.length);
@@ -83,6 +84,16 @@ public class PatchClassLoader extends ClassLoader {
 
             return c;
         }
+    }
+
+    protected boolean canVisit(String name) {
+        for (String exclusion : transformerExclusions) {
+            if (ASMUtils.canVisitClass(name, exclusion)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     protected byte[] transform(String name) throws ClassNotFoundException {
